@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Bienvenida | Centinela Digital{% endblock %}
+
+{% block top_title %}BIENVENID@{% endblock %}
+
+{% block top_action %}
+    <a href="{% url 'login' %}" class="btn-top-header">Iniciar sesión</a>
+{% endblock %}
+
+{% block contenido %}
+<div class="container">
+    <div class="auth-grid">
+        <div class="brand-section">
+            <div class="logo-container">
+                <div class="shield-icon">🛡️</div>
+                <span class="brand-title">CENTINELA DIGITAL</span>
+            </div>
+            <div class="subtitle-tags">Detección · Canalización · Prevención</div>
+            <h1 class="main-heading">Tu seguridad emocional también importa</h1>
+            <p class="main-desc">En Centinela Digital te brindamos apoyo, herramientas y orientación para detectar la violencia psicológica y tomar decisiones importantes. No estás sol@.</p>
+        </div>
+
+        <div class="illustration-card" style="margin: 0 auto;">
+            <div class="heart-box">💜</div>
+            <div style="margin-top: 25px; display: flex; gap: 10px; justify-content: center;">
+                <a href="{% url 'login' %}" class="btn-primary" style="padding: 10px 20px;">Iniciar sesión</a>
+                <a href="{% url 'registro' %}" class="btn-primary" style="padding: 10px 20px; background-color: var(--primary-purple);">Crear cuenta</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

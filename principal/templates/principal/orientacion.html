@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Centinela Digital - Orientación</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <script src="js/app.js"></script>
+  <script>verificarSesion();</script>
+
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <img src="assets/logo.png" alt="Logo Centinela Digital" class="brand-logo">
+      <span>CENTINELA DIGITAL</span>
+    </div>
+    <a href="evaluacion.html" class="btn-orange">Volver a evaluar</a>
+  </header>
+
+  <main class="main-container">
+    <h2>Orientación personalizada</h2>
+    <p style="color:var(--text-muted); margin-bottom:20px;">Con base en tus respuestas, te mostramos opciones para cuidarte.</p>
+
+    <div class="card-box">
+      <h3>Resultado de tu evaluación</h3>
+      <div style="margin: 15px 0;">
+        <span id="nivel-riesgo-badge" class="risk-badge">Cargando...</span>
+      </div>
+      <p id="descripcion-riesgo" style="margin-bottom: 20px;"></p>
+      
+      <a href="seguimiento.html" class="btn-orange">Solicitar atención y seguimiento</a>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', cargarResultadoOrientacion);
+  </script>
+</body>
+</html>

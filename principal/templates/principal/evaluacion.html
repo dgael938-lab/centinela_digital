@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Centinela Digital - Evaluación de Riesgo</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <script src="js/app.js"></script>
+  <script>verificarSesion();</script>
+
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <img src="assets/logo.png" alt="Logo Centinela Digital" class="brand-logo">
+      <span>CENTINELA DIGITAL</span>
+    </div>
+    <button onclick="cerrarSesion()" class="btn-orange">Cerrar sesión</button>
+  </header>
+
+  <main class="main-container">
+    <div class="card-box" style="max-width: 600px; margin: 0 auto; text-align: center;">
+      <h2>EVALUACIÓN DE RIESGO</h2>
+      <br>
+
+      <!-- Pregunta 1 -->
+      <div id="p1">
+        <h3>¿Te sientes seguro/a en tu entorno actual?</h3>
+        <br>
+        <button onclick="responderPregunta(0)" class="btn-orange" style="display:block; width:100%; margin:8px 0;">Sí, me siento seguro/a</button>
+        <button onclick="responderPregunta(1)" class="btn-orange" style="display:block; width:100%; margin:8px 0;">A veces me siento inseguro/a</button>
+        <button onclick="responderPregunta(3)" class="btn-orange" style="display:block; width:100%; margin:8px 0;">No me siento seguro/a</button>
+      </div>
+
+      <!-- Pregunta 2 -->
+      <div id="p2" style="display:none;">
+        <h3>¿Has experimentado insultos, humillaciones o manipulación recientemente?</h3>
+        <br>
+        <button onclick="responderPregunta(0)" class="btn-orange" style="display:block; width:100%; margin:8px 0;">No, para nada</button>
+        <button onclick="responderPregunta(1)" class="btn-orange" style="display:block; width:100%; margin:8px 0;">En pocas ocasiones</button>
+        <button onclick="responderPregunta(3)" class="btn-orange" style="display:block; width:100%; margin:8px 0;">Sí, de forma frecuente</button>
+      </div>
+
+      <!-- Pregunta 3 -->
+      <div id="p3" style="display:none;">
+        <h3>¿Sientes que te impiden convivir con tus amigos o familiares?</h3>
+        <br>
+        <button onclick="responderPregunta(0)" class="btn-orange" style="display:block; width:100%; margin:8px 0;">No</button>
+        <button onclick="responderPregunta(1)" class="btn-orange" style="display:block; width:100%; margin:8px 0;">A veces</button>
+        <button onclick="responderPregunta(3)" class="btn-orange" style="display:block; width:100%; margin:8px 0;">Sí, constantemente</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

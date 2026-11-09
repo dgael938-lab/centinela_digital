@@ -1,0 +1,65 @@
+{% extends 'principal/base.html' %}
+{% block titulo %}Iniciar Sesión | Centinela Digital{% endblock %}
+{% block contenido %}
+<section class="contenedor">
+    <h2>Iniciar sesión</h2>
+    <p>Ingresa tus credenciales para continuar con el acceso seguro.</p>
+    <!-- Espacio visual para formulario front-end -->
+</section>
+{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Iniciar Sesión | Centinela Digital{% endblock %}
+
+{% block top_title %}INICIO DE SESIÓN{% endblock %}
+
+{% block top_action %}
+    <span>¿Aún no tienes cuenta?</span>
+    <a href="{% url 'registro' %}" class="btn-top-header">Crear cuenta</a>
+{% endblock %}
+
+{% block contenido %}
+<div class="container">
+    <div class="auth-grid">
+        <div class="brand-section">
+            <div class="logo-container">
+                <div class="shield-icon">🛡️</div>
+                <span class="brand-title">CENTINELA DIGITAL</span>
+            </div>
+            <div class="subtitle-tags">Detección · Canalización · Prevención</div>
+            <h1 class="main-heading">Un espacio para ti.</h1>
+            <p class="main-desc">Tu seguridad emocional también importa. Encuentra apoyo y orientación a tu ritmo.</p>
+            
+            <div class="illustration-card">
+                <div class="heart-box">💜</div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h2>Iniciar sesión</h2>
+            <p>Ingresa tu cuenta para continuar</p>
+            
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Correo electrónico</label>
+                    <input type="email" name="email" class="form-control" placeholder="Ingresa tu correo electrónico" required>
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" name="password" class="form-control" placeholder="Ingresa tu contraseña" required>
+                </div>
+                <div class="forgot-pass">
+                    <a href="#">¿Olvidaste tu contraseña?</a>
+                </div>
+                <button type="submit" class="btn-primary">Iniciar sesión</button>
+                
+                <div class="form-footer-text">
+                    ¿No tienes cuenta? <a href="{% url 'registro' %}">Crear cuenta</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
