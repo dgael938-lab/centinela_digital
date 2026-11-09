@@ -1,0 +1,343 @@
+{% extends 'principal/base.html' %}
+
+{% block title %}Perfil de usuario - Centinela Digital{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-6xl mx-auto py-4 px-2 sm:px-4 space-y-6">
+
+    <!-- Encabezado -->
+    <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-[#241c29]">Perfil de usuario</h2>
+            <p class="text-xs sm:text-sm text-[#655b6b] mt-0.5">
+                Administra tus datos personales, seguridad y ajustes de cuenta.
+            </p>
+        </div>
+
+        <button type="button" id="btn-editar" onclick="habilitarEdicion()"
+                class="inline-flex items-center gap-2 bg-[#6d285b] hover:bg-[#571e48] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            <span>Editar perfil</span>
+        </button>
+    </div>
+
+    <form id="form-perfil" method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="guardar_perfil">
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+
+            <!-- Menú Lateral de Perfil -->
+            <div class="md:col-span-4 bg-white p-6 rounded-2xl border border-[#ece6f2] text-center shadow-xs">
+                <div class="w-20 h-20 rounded-full bg-[#f3f1f5] mx-auto flex items-center justify-center text-[#8c8594] mb-3">
+                    <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+                <h3 id="resumen-nombre" class="font-bold text-[#241c29] text-sm">
+                    {{ nombre_completo }}
+                </h3>
+                <p id="resumen-correo" class="text-xs text-[#7c7282] mt-0.5 mb-6">
+                    {{ correo_resumen }}
+                </p>
+
+                <nav class="text-left space-y-1.5 text-xs font-medium">
+                    <button type="button" id="tab-datos" onclick="cambiarTabPerfil('datos')"
+                            class="tab-perfil w-full flex items-center gap-3 bg-[#6d285b] text-white px-4 py-2.5 rounded-full transition cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span>Datos personales</span>
+                    </button>
+
+                    <button type="button" id="tab-seguridad" onclick="cambiarTabPerfil('seguridad')"
+                            class="tab-perfil w-full flex items-center gap-3 text-[#4a4052] hover:bg-[#f6f2fa] px-4 py-2.5 rounded-full transition cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                        <span>Seguridad</span>
+                    </button>
+
+                    <button type="button" id="tab-preferencias" onclick="cambiarTabPerfil('preferencias')"
+                            class="tab-perfil w-full flex items-center gap-3 text-[#4a4052] hover:bg-[#f6f2fa] px-4 py-2.5 rounded-full transition cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                        <span>Notificaciones y preferencias</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Columna Derecha -->
+            <div class="md:col-span-8 space-y-5">
+
+                <!-- SECCIÓN 1: Datos personales + Resumen útil -->
+                <div id="panel-datos" class="panel-perfil space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="bg-white p-4 rounded-2xl border border-[#ece6f2]">
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#7c7282]">Estado de cuenta</p>
+                            <p class="text-sm font-bold text-[#6d285b] mt-1">
+                                {% if usuario_sesion %}Sesión activa · {{ rol_cuenta }}{% else %}Modo vista previa{% endif %}
+                            </p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-[#ece6f2]">
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#7c7282]">Datos completados</p>
+                            <p class="text-sm font-bold text-[#241c29] mt-1">{{ campos_llenos|default:0 }} de 6 campos</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-[#ece6f2]">
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#7c7282]">2FA / Seguridad</p>
+                            <p class="text-sm font-bold {% if dos_fa_activo %}text-emerald-700{% else %}text-[#241c29]{% endif %} mt-1">
+                                {% if dos_fa_activo %}2FA Activado{% else %}Contraseña estándar{% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-[#ece6f2] shadow-xs">
+                        <h4 class="font-bold text-[#241c29] text-sm mb-4">Información personal</h4>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="id_nombre" class="block text-xs font-semibold text-[#241c29] mb-1.5">Nombre</label>
+                                <input id="id_nombre" name="nombre" type="text" disabled
+                                       value="{{ perfil.nombre|default:'' }}"
+                                       placeholder="Nombre"
+                                       class="campo-perfil w-full px-3.5 py-2.5 rounded-xl border border-[#e2dce8] bg-white text-xs sm:text-sm text-[#241c29] placeholder-[#9c92a3] disabled:opacity-85">
+                            </div>
+
+                            <div>
+                                <label for="id_apellido" class="block text-xs font-semibold text-[#241c29] mb-1.5">Apellido</label>
+                                <input id="id_apellido" name="apellido" type="text" disabled
+                                       value="{{ perfil.apellido|default:'' }}"
+                                       placeholder="Apellido"
+                                       class="campo-perfil w-full px-3.5 py-2.5 rounded-xl border border-[#e2dce8] bg-white text-xs sm:text-sm text-[#241c29] placeholder-[#9c92a3] disabled:opacity-85">
+                            </div>
+
+                            <div>
+                                <label for="id_correo" class="block text-xs font-semibold text-[#241c29] mb-1.5">Correo electrónico</label>
+                                <input id="id_correo" name="correo" type="email" disabled
+                                       value="{{ perfil.correo|default:'' }}"
+                                       placeholder="Correo electrónico"
+                                       class="campo-perfil w-full px-3.5 py-2.5 rounded-xl border border-[#e2dce8] bg-white text-xs sm:text-sm text-[#241c29] placeholder-[#9c92a3] disabled:opacity-85">
+                            </div>
+
+                            <div>
+                                <label for="id_telefono" class="block text-xs font-semibold text-[#241c29] mb-1.5">Teléfono</label>
+                                <input id="id_telefono" name="telefono" type="text" disabled
+                                       value="{{ perfil.telefono|default:'' }}"
+                                       placeholder="Teléfono"
+                                       class="campo-perfil w-full px-3.5 py-2.5 rounded-xl border border-[#e2dce8] bg-white text-xs sm:text-sm text-[#241c29] placeholder-[#9c92a3] disabled:opacity-85">
+                            </div>
+
+                            <div>
+                                <label for="id_pais" class="block text-xs font-semibold text-[#241c29] mb-1.5">País</label>
+                                <input id="id_pais" name="pais" type="text" disabled
+                                       value="{{ perfil.pais|default:'' }}"
+                                       placeholder="País"
+                                       class="campo-perfil w-full px-3.5 py-2.5 rounded-xl border border-[#e2dce8] bg-white text-xs sm:text-sm text-[#241c29] placeholder-[#9c92a3] disabled:opacity-85">
+                            </div>
+
+                            <div>
+                                <label for="id_ciudad" class="block text-xs font-semibold text-[#241c29] mb-1.5">Ciudad</label>
+                                <input id="id_ciudad" name="ciudad" type="text" disabled
+                                       value="{{ perfil.ciudad|default:'' }}"
+                                       placeholder="Ciudad"
+                                       class="campo-perfil w-full px-3.5 py-2.5 rounded-xl border border-[#e2dce8] bg-white text-xs sm:text-sm text-[#241c29] placeholder-[#9c92a3] disabled:opacity-85">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 2: Seguridad y privacidad -->
+                <div id="panel-seguridad" class="panel-perfil hidden bg-white p-6 rounded-2xl border border-[#ece6f2] shadow-xs space-y-5">
+                    <div>
+                        <h4 class="font-bold text-[#241c29] text-sm mb-1">Seguridad y privacidad</h4>
+                        <p class="text-xs text-[#7c7282]">Actualiza tu contraseña o administra la verificación en dos pasos.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" onclick="toggleFormularioPassword()"
+                                class="px-4 py-2 rounded-xl border border-[#dcd4e6] bg-white hover:bg-[#f8f5fb] text-xs font-semibold text-[#241c29] transition cursor-pointer">
+                            Cambiar contraseña
+                        </button>
+
+                        <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#dcd4e6] bg-[#faf7fa] text-xs font-semibold text-[#241c29] cursor-pointer">
+                            <input type="checkbox" name="dos_fa_activo" {% if dos_fa_activo %}checked{% endif %} class="rounded accent-[#6d285b]">
+                            <span>Autenticación de 2 pasos</span>
+                        </label>
+                    </div>
+
+                    <!-- Formulario real de cambio de contraseña -->
+                    <div id="caja-cambiar-password" class="{% if not error_seguridad and not mensaje_seguridad %}hidden {% endif %}p-4 rounded-xl bg-[#faf7fa] border border-[#e6dceb] space-y-3">
+                        <p class="text-xs font-bold text-[#6d285b]">Actualizar contraseña</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label for="id_pass_actual" class="block text-[11px] font-semibold text-[#241c29] mb-1">Contraseña actual</label>
+                                <input id="id_pass_actual" name="password_actual" type="password" placeholder="Actual"
+                                       class="w-full px-3 py-2 rounded-lg border border-[#dcd4e6] bg-white text-xs">
+                            </div>
+                            <div>
+                                <label for="id_pass_nueva" class="block text-[11px] font-semibold text-[#241c29] mb-1">Nueva contraseña</label>
+                                <input id="id_pass_nueva" name="password_nueva" type="password" placeholder="Mín. 6 caracteres"
+                                       class="w-full px-3 py-2 rounded-lg border border-[#dcd4e6] bg-white text-xs">
+                            </div>
+                            <div>
+                                <label for="id_pass_confirmar" class="block text-[11px] font-semibold text-[#241c29] mb-1">Confirmar nueva</label>
+                                <input id="id_pass_confirmar" name="password_confirmar" type="password" placeholder="Repite la clave"
+                                       class="w-full px-3 py-2 rounded-lg border border-[#dcd4e6] bg-white text-xs">
+                            </div>
+                        </div>
+                        <button type="submit" name="accion" value="cambiar_password"
+                                class="bg-[#6d285b] hover:bg-[#571e48] text-white text-xs font-semibold px-4 py-2 rounded-lg transition cursor-pointer">
+                            Confirmar nueva contraseña
+                        </button>
+                    </div>
+
+                    {% if error_seguridad %}
+                        <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+                            {{ error_seguridad }}
+                        </div>
+                    {% endif %}
+                    {% if mensaje_seguridad %}
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+                            {{ mensaje_seguridad }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- SECCIÓN 3: Notificaciones y preferencias + Cerrar sesión -->
+                <div id="panel-preferencias" class="panel-perfil hidden bg-white p-6 rounded-2xl border border-[#ece6f2] shadow-xs space-y-5">
+                    <div>
+                        <h4 class="font-bold text-[#241c29] text-sm mb-1">Notificaciones y preferencias</h4>
+                        <p class="text-xs text-[#7c7282]">Elige cómo recibir avisos de tu cuenta y ajusta tus preferencias de sesión.</p>
+                    </div>
+
+                    <div class="divide-y divide-[#f3edf2] text-xs">
+                        <label class="flex items-center justify-between py-3 cursor-pointer">
+                            <span class="font-medium text-[#241c29]">Avisos por correo electrónico</span>
+                            <input type="checkbox" name="notif_correo" {% if preferencias_perfil.notif_correo %}checked{% endif %} class="accent-[#6d285b]">
+                        </label>
+                        <label class="flex items-center justify-between py-3 cursor-pointer">
+                            <span class="font-medium text-[#241c29]">Avisos por SMS</span>
+                            <input type="checkbox" name="notif_sms" {% if preferencias_perfil.notif_sms %}checked{% endif %} class="accent-[#6d285b]">
+                        </label>
+                        <label class="flex items-center justify-between py-3 cursor-pointer">
+                            <span class="font-medium text-[#241c29]">Notificaciones push</span>
+                            <input type="checkbox" name="notif_push" {% if preferencias_perfil.notif_push %}checked{% endif %} class="accent-[#6d285b]">
+                        </label>
+                        <label class="flex items-center justify-between py-3 cursor-pointer">
+                            <span class="font-medium text-[#241c29]">Resumen periódico de actividad de cuenta</span>
+                            <input type="checkbox" name="resumen_semanal" {% if preferencias_perfil.resumen_semanal %}checked{% endif %} class="accent-[#6d285b]">
+                        </label>
+                        <label class="flex items-center justify-between py-3 cursor-pointer">
+                            <span class="font-medium text-[#241c29]">Modo discreto en pantalla</span>
+                            <input type="checkbox" name="modo_discreto" {% if preferencias_perfil.modo_discreto %}checked{% endif %} class="accent-[#6d285b]">
+                        </label>
+                    </div>
+
+                    <!-- Cerrar sesión con confirmación rápida -->
+                    <div class="pt-4 border-t border-[#f0e6ee]">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-bold text-[#241c29]">Cerrar sesión</p>
+                                <p class="text-[11px] text-[#7c7282]">Saldrá de tu cuenta actual y mostrará solo Login y Crear cuenta.</p>
+                            </div>
+                            <button type="button" id="btn-pedir-cerrar-sesion" onclick="mostrarConfirmacionLogout()"
+                                    class="px-4 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition cursor-pointer">
+                                Cerrar sesión
+                            </button>
+                        </div>
+
+                        <div id="confirmacion-logout" class="hidden mt-3 p-3.5 rounded-xl bg-red-50/80 border border-red-200 flex flex-wrap items-center justify-between gap-3">
+                            <span class="text-xs font-medium text-red-800">¿Seguro que deseas cerrar sesión?</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="ocultarConfirmacionLogout()"
+                                        class="px-3 py-1.5 rounded-lg bg-white border border-red-200 text-xs font-semibold text-[#4a4052] cursor-pointer">
+                                    Cancelar
+                                </button>
+                                <a href="{% url 'cerrar_sesion' %}"
+                                   class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition hover:no-underline">
+                                    Sí, cerrar sesión
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fila inferior: Última actualización + Botón Guardar cambios -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <span id="texto-actualizacion" class="text-xs text-[#7c7282]">
+                        Última actualización: {{ ultima_actualizacion }}
+                    </span>
+
+                    <button type="submit" id="btn-guardar-perfil"
+                            class="bg-[#e38b52] hover:bg-[#cf763d] text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition cursor-pointer">
+                        Guardar cambios
+                    </button>
+                </div>
+
+                <!-- Confirmación visual -->
+                <div id="mensaje-perfil-guardado"
+                     class="{% if not guardado_ok %}hidden {% endif %}bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs px-4 py-3 rounded-xl">
+                    Los datos y ajustes de tu perfil se guardaron correctamente.
+                </div>
+
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+function cambiarTabPerfil(tab) {
+    document.querySelectorAll('.tab-perfil').forEach(btn => {
+        btn.classList.remove('bg-[#6d285b]', 'text-white');
+        btn.classList.add('text-[#4a4052]', 'hover:bg-[#f6f2fa]');
+    });
+    const activo = document.getElementById(`tab-${tab}`);
+    if (activo) {
+        activo.classList.remove('text-[#4a4052]', 'hover:bg-[#f6f2fa]');
+        activo.classList.add('bg-[#6d285b]', 'text-white');
+    }
+
+    document.querySelectorAll('.panel-perfil').forEach(panel => panel.classList.add('hidden'));
+    const objetivo = document.getElementById(`panel-${tab}`);
+    if (objetivo) objetivo.classList.remove('hidden');
+}
+
+function habilitarEdicion() {
+    cambiarTabPerfil('datos');
+    const campos = document.querySelectorAll('.campo-perfil');
+    campos.forEach((campo, index) => {
+        campo.disabled = false;
+        campo.classList.add('focus:outline-none', 'focus:ring-2', 'focus:ring-[#6d285b]/30', 'border-[#c5b6d8]');
+        if (index === 0) campo.focus();
+    });
+}
+
+function toggleFormularioPassword() {
+    const caja = document.getElementById('caja-cambiar-password');
+    if (caja) caja.classList.toggle('hidden');
+}
+
+function mostrarConfirmacionLogout() {
+    const box = document.getElementById('confirmacion-logout');
+    if (box) box.classList.remove('hidden');
+}
+
+function ocultarConfirmacionLogout() {
+    const box = document.getElementById('confirmacion-logout');
+    if (box) box.classList.add('hidden');
+}
+
+document.getElementById('form-perfil')?.addEventListener('submit', function () {
+    document.querySelectorAll('.campo-perfil').forEach(campo => {
+        campo.disabled = false;
+    });
+});
+</script>
+{% endblock %}

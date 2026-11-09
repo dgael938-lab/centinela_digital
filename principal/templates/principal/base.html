@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Centinela Digital{% endblock %}</title>
+
+    <!-- Favicon con el escudo de Centinela Digital -->
+    <link rel="icon" type="image/png" href="{% static 'logo_escudo.png' %}">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Estilos personalizados -->
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}?v=2">
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-[#faf7fa] min-h-screen flex flex-col text-[#241c29]">
+
+    <!-- Header Principal -->
+    <header class="bg-[#6d285b] text-white py-3.5 px-6 sm:px-8 shadow-sm flex flex-wrap justify-between items-center gap-3">
+        <a href="{% url 'login' %}" class="flex items-center space-x-3 hover:no-underline">
+            <div class="bg-white w-10 h-10 rounded-xl flex items-center justify-center p-1 overflow-hidden shadow-xs shrink-0">
+                <img src="{% static 'logo_escudo.png' %}" alt="Logo Centinela Digital" class="w-full h-full scale-125 object-contain">
+            </div>
+            <div>
+                <h1 class="font-bold text-sm sm:text-base tracking-wider leading-tight text-white">CENTINELA DIGITAL</h1>
+                <p class="text-[10px] text-purple-100/85 tracking-widest uppercase">Detección · Canalización · Prevención</p>
+            </div>
+        </a>
+
+        <div class="flex items-center gap-2.5 flex-wrap">
+            {% block header_actions %}
+                {% if usuario_sesion %}
+                    <a href="{% url 'chappie' %}"
+                       class="bg-white/15 hover:bg-white/25 text-white border border-white/35 px-3.5 py-1.5 rounded-full text-xs font-semibold transition hover:no-underline">
+                        Chappie
+                    </a>
+
+                    <a href="{% url 'perfil' %}"
+                       title="Ir a mi perfil"
+                       class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition hover:no-underline {% if request.resolver_match.url_name == 'perfil' %}bg-white text-[#6d285b]{% else %}bg-white/20 hover:bg-white text-white hover:text-[#6d285b]{% endif %}">
+                        {{ usuario_sesion.nombre }}
+                    </a>
+                {% else %}
+                    <span class="hidden sm:inline text-xs text-purple-100/90">¿Aún no tienes cuenta?</span>
+                    <a href="{% url 'registro' %}"
+                       class="bg-[#e38b52] hover:bg-[#cf763d] text-white px-4 py-1.5 rounded-full text-xs font-semibold transition shadow-sm hover:no-underline">
+                        Crear cuenta
+                    </a>
+                {% endif %}
+            {% endblock %}
+        </div>
+    </header>
+
+    <!-- Menú Superior: solo Login y Crear cuenta si no hay sesión; completo con sesión activa -->
+    {% block nav_menu %}
+    {% with url_name=request.resolver_match.url_name %}
+    <nav aria-label="Menú principal de interfaces"
+         class="bg-white border-b border-[#efe6ee] px-6 sm:px-8 py-2.5 flex flex-wrap items-center gap-2">
+        {% if usuario_sesion %}
+            <a href="{% url 'login' %}"
+               class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'login' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
+                Inicio / Login
+            </a>
+            <a href="{% url 'registro' %}"
+               class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'registro' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
+                Registro
+            </a>
+            <a href="{% url 'deteccion' %}"
+               class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'deteccion' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
+                Detección
+            </a>
+            <a href="{% url 'evaluacion' %}"
+               class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'evaluacion' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
+                Evaluación
+            </a>
+            <a href="{% url 'canalizacion' %}"
+               class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'canalizacion' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
+                Canalización
+            </a>
+            <a href="{% url 'orientacion' %}"
+               class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'orientacion' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
+                Orientación
+            </a>
+            <a href="{% url 'seguimiento' %}"
+               class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'seguimiento' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
+                Seguimiento
+            </a>
+            <a href="{% url 'estadisticas' %}"
+               class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'estadisticas' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
+                Estadísticas
+            </a>
+            <a href="{% url 'auxilio_qr' %}"
+               class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'auxilio_qr' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
+                Ficha QR / Auxilio
+            </a>
+        {% else %}
+            <a href="{% url 'login' %}"
+               class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'login' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
+                Login
+            </a>
+            <a href="{% url 'registro' %}"
+               class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'registro' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
+                Crear cuenta
+            </a>
+        {% endif %}
+    </nav>
+    {% endwith %}
+    {% endblock %}
+
+    <!-- Contenido Dinámico -->
+    <main class="flex-grow container max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        <div class="w-full">
+            {% if messages %}
+                <div class="mb-6 space-y-2">
+                    {% for message in messages %}
+                        <div class="p-3.5 rounded-xl text-xs font-medium border {% if message.tags == 'error' %}bg-red-50 text-red-700 border-red-200{% else %}bg-emerald-50 text-emerald-700 border-emerald-200{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

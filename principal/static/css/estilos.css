@@ -1,0 +1,92 @@
+/* ==========================================
+   ESTILOS OFICIALES - CENTINELA DIGITAL
+   ========================================== */
+
+:root {
+    --primary-color: #6d285b;      /* Morado ciruela institucional */
+    --accent-amber: #e38b52;       /* Durazno / terracota suave */
+    --bg-light: #ffffff;           /* Fondo general claro */
+    --text-dark: #241c29;          /* Texto principal */
+    --card-bg: #ffffff;            /* Fondo de tarjetas */
+}
+
+@layer base {
+    body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background-color: var(--bg-light);
+        color: var(--text-dark);
+        margin: 0;
+        padding: 0;
+    }
+
+    input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(109, 40, 91, 0.14);
+    }
+
+    a {
+        color: var(--primary-color);
+        text-decoration: none;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+}
+/* El corazón morado del centro aparece y desaparece suavemente */
+@keyframes pulsoCorazon {
+    0%, 100% {
+        opacity: 0.15;
+        transform: scale(0.82);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.04);
+    }
+}
+
+.corazon-intermitente {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulsoCorazon 2.4s ease-in-out infinite;
+}
+
+/* Al acercar la flechita (hover) crece un poco; al quitarla regresa normal */
+.contenedor-icono-cuidado {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.25s ease;
+}
+
+.contenedor-icono-cuidado:hover {
+    transform: scale(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .corazon-intermitente {
+        animation: none;
+        opacity: 1;
+        transform: scale(1);
+    }
+    .contenedor-icono-cuidado,
+    .contenedor-icono-cuidado:hover {
+        transition: none;
+        transform: none;
+    }
+}
+.corazon-latido-unico {
+    transform-origin: center;
+    animation: pulsoCorazonMorado 1.8s ease-in-out infinite;
+}
+
+@keyframes pulsoCorazonMorado {
+    0%, 100% {
+        transform: scale(0.82);
+    }
+    50% {
+        transform: scale(1.12);
+    }
+}

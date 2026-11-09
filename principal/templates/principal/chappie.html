@@ -1,0 +1,158 @@
+{% extends 'principal/base.html' %}
+{% load static %}
+
+{% block title %}Chappie · Acompañante - Centinela Digital{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-4xl mx-auto py-2 px-1 sm:px-2 space-y-4">
+
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+            <h2 class="text-2xl font-bold text-[#241c29]">Chappie · Acompañante de Orientación</h2>
+            <p class="text-xs text-[#655b6b]">
+                Asistente digital de apoyo y plan de seguridad. No sustituye atención psicológica, médica ni legal.
+            </p>
+        </div>
+        <a href="{% url 'orientacion' %}"
+           class="text-xs font-semibold bg-[#f4eff8] hover:bg-[#e8def2] text-[#6d285b] px-3.5 py-2 rounded-lg transition">
+            ← Volver a orientación
+        </a>
+    </div>
+
+    <div class="bg-white border border-[#ece6f2] rounded-2xl shadow-sm overflow-hidden">
+        <!-- Cabecera del chat -->
+        <div class="bg-[#faf6fd] border-b border-[#ece6f2] px-5 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#6d285b] text-white flex items-center justify-center font-bold text-sm">
+                    C
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-[#241c29]">Chappie</p>
+                    <p class="text-[11px] text-[#655b6b]">
+                        Modo: {% if modo == "plan_seguridad" %}Plan de seguridad{% else %}Acompañamiento{% endif %} · Nivel: {{ nivel_riesgo|default:"MEDIO" }}
+                    </p>
+                </div>
+            </div>
+            <a href="tel:911" class="text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-lg">
+                Emergencia 911
+            </a>
+        </div>
+
+        <!-- Mensajes -->
+        <div id="chat-mensajes" class="p-5 space-y-3 max-h-[420px] overflow-y-auto bg-[#fcfbfe] text-xs sm:text-sm"></div>
+
+        <!-- Respuestas rápidas para armar el plan de seguridad -->
+        <div class="px-5 py-2.5 bg-white border-t border-[#f1ebf6] flex flex-wrap gap-2">
+            <button type="button" onclick="enviarRespuestaRapida('Ya tengo 1 o 2 personas de confianza y una palabra clave.')"
+                    class="text-xs bg-[#f8f3fc] hover:bg-[#efe4f9] text-[#5b2c5e] border border-[#e3d4f0] px-3 py-1.5 rounded-full transition cursor-pointer">
+                Definir contacto y palabra clave
+            </button>
+            <button type="button" onclick="enviarRespuestaRapida('Quiero identificar un lugar seguro y cómo salir rápido si hay riesgo.')"
+                    class="text-xs bg-[#f8f3fc] hover:bg-[#efe4f9] text-[#5b2c5e] border border-[#e3d4f0] px-3 py-1.5 rounded-full transition cursor-pointer">
+                Lugar y salida segura
+            </button>
+            <button type="button" onclick="enviarRespuestaRapida('Resume mi plan de seguridad en pasos claros.')"
+                    class="text-xs bg-[#f8f3fc] hover:bg-[#efe4f9] text-[#5b2c5e] border border-[#e3d4f0] px-3 py-1.5 rounded-full transition cursor-pointer">
+                Resumir mi plan
+            </button>
+        </div>
+
+        <!-- Caja de escritura -->
+        <form id="form-chappie" class="p-4 bg-white border-t border-[#ece6f2] flex gap-2.5">
+            {% csrf_token %}
+            <input type="text" id="input-chappie"
+                   placeholder="Escribe aquí para construir tu plan de seguridad con Chappie..."
+                   class="flex-grow rounded-xl border border-[#dcd2e6] px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-[#6d285b]">
+            <button type="submit" id="btn-enviar-chappie"
+                    class="bg-[#6d285b] hover:bg-[#571e48] text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition cursor-pointer">
+                Enviar
+            </button>
+        </form>
+    </div>
+
+</div>
+
+<script>
+(function() {
+    const chatBox = document.getElementById("chat-mensajes");
+    const formChappie = document.getElementById("form-chappie");
+    const inputChappie = document.getElementById("input-chappie");
+    const btnEnviar = document.getElementById("btn-enviar-chappie");
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || "";
+    const modoActual = "{{ modo|default:'acompanamiento'|escapejs }}";
+    const historial = [];
+
+    function agregarBurbuja(texto, esUsuario) {
+        const wrap = document.createElement("div");
+        wrap.className = esUsuario ? "flex justify-end" : "flex justify-start";
+
+        const burbuja = document.createElement("div");
+        burbuja.className = esUsuario
+            ? "max-w-[80%] bg-[#6d285b] text-white rounded-2xl rounded-br-sm px-4 py-2.5 leading-relaxed whitespace-pre-line"
+            : "max-w-[82%] bg-white border border-[#e6d8f0] text-[#241c29] rounded-2xl rounded-bl-sm px-4 py-2.5 leading-relaxed whitespace-pre-line shadow-2xs";
+        burbuja.textContent = texto;
+
+        wrap.appendChild(burbuja);
+        chatBox.appendChild(wrap);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return burbuja;
+    }
+
+    async function enviarMensajeChappie(textoUsuario) {
+        agregarBurbuja(textoUsuario, true);
+        historial.push({ role: "user", text: textoUsuario });
+
+        btnEnviar.disabled = true;
+        inputChappie.disabled = true;
+        const burbujaEscribiendo = agregarBurbuja("Chappie está escribiendo...", false);
+
+        try {
+            const resp = await fetch("{% url 'chappie_api' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken,
+                },
+                body: JSON.stringify({
+                    mensaje: textoUsuario,
+                    modo: modoActual,
+                    historial: historial.slice(-6),
+                }),
+            });
+            const data = await resp.json();
+            const respuestaTexto = data.ok && data.respuesta
+                ? data.respuesta
+                : "No pude procesar tu mensaje en este momento. Intenta de nuevo.";
+            burbujaEscribiendo.textContent = respuestaTexto;
+            historial.push({ role: "model", text: respuestaTexto });
+        } catch (_) {
+            const fallback = "Hubo un problema de conexión. Si estás en peligro inmediato, llama al 911.";
+            burbujaEscribiendo.textContent = fallback;
+            historial.push({ role: "model", text: fallback });
+        } finally {
+            btnEnviar.disabled = false;
+            inputChappie.disabled = false;
+            inputChappie.focus();
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    }
+
+    window.enviarRespuestaRapida = function(texto) {
+        enviarMensajeChappie(texto);
+    };
+
+    formChappie.addEventListener("submit", function(e) {
+        e.preventDefault();
+        const texto = inputChappie.value.trim();
+        if (!texto) return;
+        inputChappie.value = "";
+        enviarMensajeChappie(texto);
+    });
+
+    const mensajeInicial = "{{ mensaje_inicial|escapejs }}";
+    if (mensajeInicial) {
+        enviarMensajeChappie(mensajeInicial);
+    }
+})();
+</script>
+{% endblock %}

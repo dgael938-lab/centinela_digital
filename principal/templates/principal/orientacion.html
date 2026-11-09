@@ -1,0 +1,555 @@
+{% extends 'principal/base.html' %}
+{% load static %}
+
+{% block title %}Orientación personalizada - Centinela Digital{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-6xl mx-auto py-4 px-2 sm:px-4 space-y-6">
+
+    <!-- Encabezado -->
+    <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-[#241c29]">Orientación Personalizada - Plan de Acción y Apoyo</h2>
+            <p class="text-xs sm:text-sm text-[#655b6b] mt-0.5">
+                Con base en tus respuestas, te mostramos opciones claras y seguras para cuidarte.
+            </p>
+        </div>
+        <span class="inline-flex items-center gap-2 bg-white border border-[#e6d8f0] text-[#241c29] text-xs font-bold px-3.5 py-2 rounded-full shadow-xs shrink-0">
+            <span class="w-6 h-6 flex items-center justify-center overflow-hidden shrink-0">
+                <img src="{% static 'logo_escudo.png' %}" alt="Centinela Digital" class="w-full h-full scale-125 object-contain"
+                     onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                <svg class="hidden w-4 h-4 text-[#6d285b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+            </span>
+            <span class="tracking-wider">CENTINELA DIGITAL{% if reporte_id %} · #{{ reporte_id }}{% endif %}</span>
+        </span>
+    </div>
+
+    <!-- Banner de Nivel de Riesgo Identificado -->
+    <div class="bg-[#fff6eb] border border-[#f5d7b5] rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-[#fde3c4] text-[#c25910] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            </span>
+            <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs sm:text-sm font-bold text-[#241c29]">Nivel de Riesgo Identificado:</span>
+                    <span class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-md {% if nivel_codigo == 'ALTO' %}bg-rose-600 text-white{% elif nivel_codigo == 'BAJO' %}bg-emerald-600 text-white{% else %}bg-[#e38b52] text-white{% endif %}">
+                        {{ nivel_riesgo|default:"Riesgo Medio" }}
+                    </span>
+                </div>
+                <p class="text-xs text-[#655b6b] mt-0.5">
+                    Este resultado es una guía orientativa, no un diagnóstico clínico. · Ámbito: {{ ambito|default:"Entorno cercano" }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Señales identificadas -->
+    <div class="bg-white border border-[#ece6f2] rounded-2xl p-5">
+        <h3 class="text-sm font-bold text-[#241c29] mb-2">Señales o aspectos identificados en tu evaluación:</h3>
+        <ul class="text-xs text-[#655b6b] space-y-1 list-disc pl-4">
+            {% for s in senales %}
+                <li>{{ s }}</li>
+            {% endfor %}
+        </ul>
+        {% if relato %}
+            <p class="mt-3 pt-2.5 border-t border-[#f1ebf6] text-xs text-[#4a4052]">
+                <span class="font-semibold">Tu relato:</span> "{{ relato }}"
+            </p>
+        {% endif %}
+    </div>
+
+    <!-- ¿Qué puedes hacer ahora? (3 columnas incluyendo Red de Confianza & Código de Auxilio) -->
+    <div>
+        <h3 class="text-lg font-bold text-[#241c29] mb-3.5">¿Qué puedes hacer ahora? (Plan de Acción Inmediato)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- 1. Prioriza tu seguridad -->
+            <div onclick="mostrarDetalle('1. Prioriza tu seguridad: busca un espacio seguro con familiares o amigos, prepara mochila/documentos básicos y evita confrontar al agresor.')"
+                 class="bg-white hover:bg-[#faf7fc] p-5 rounded-2xl border border-[#ece2f5] hover:border-[#c9a8e6] transition cursor-pointer">
+                <div class="w-10 h-10 rounded-xl bg-[#f8f3fc] border border-[#e6d8f0] flex items-center justify-center text-[#6b2158] mb-3">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <polyline points="9 12 11 14 15 10"></polyline>
+                    </svg>
+                </div>
+                <h4 class="font-bold text-sm text-[#241c29] mb-2">1. Prioriza tu seguridad</h4>
+                <ul class="text-xs text-[#655b6b] space-y-1.5">
+                    <li>• Busca un espacio seguro con familiares o amigos</li>
+                    <li>• Prepara lo esencial (documentos y teléfono)</li>
+                    <li>• Evita confrontar a quien genera el riesgo</li>
+                </ul>
+            </div>
+
+            <!-- 2. Red de Confianza & Código de Auxilio -->
+            <div onclick="abrirModalQrAuxilio()"
+                 class="bg-white hover:bg-[#faf7fc] p-5 rounded-2xl border-2 border-[#c9a8e6] shadow-2xs transition cursor-pointer">
+                <div class="w-10 h-10 rounded-xl bg-[#f8f3fc] border border-[#e6d8f0] flex items-center justify-center text-[#6b2158] mb-3">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                        <path d="M14 14h3v3h-3z"></path>
+                        <path d="M17 17h4v4h-4z"></path>
+                        <path d="M14 20h1"></path>
+                        <path d="M20 14v1"></path>
+                    </svg>
+                </div>
+                <h4 class="font-bold text-sm text-[#241c29] mb-2">2. Red de Confianza &amp; Código de Auxilio</h4>
+                <ul class="text-xs text-[#655b6b] space-y-1.5">
+                    <li>• Define una palabra clave con 2 contactos</li>
+                    <li>• Genera tu Código QR de Auxilio Rápido</li>
+                    <li>• Ten lista una alerta discreta de apoyo</li>
+                </ul>
+            </div>
+
+            <!-- 3. Canalización Especializada -->
+            <div onclick="mostrarDetalle('3. Canalización Especializada: Línea de la Vida 800 911 2000, atención en tu campus/comunidad y orientación confidencial.')"
+                 class="bg-white hover:bg-[#faf7fc] p-5 rounded-2xl border border-[#ece2f5] hover:border-[#c9a8e6] transition cursor-pointer">
+                <div class="w-10 h-10 rounded-xl bg-[#f8f3fc] border border-[#e6d8f0] flex items-center justify-center text-[#6b2158] mb-3">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                </div>
+                <h4 class="font-bold text-sm text-[#241c29] mb-2">3. Canalización Especializada</h4>
+                <ul class="text-xs text-[#655b6b] space-y-1.5">
+                    <li>• Línea de la Vida 800 911 2000</li>
+                    <li>• Atención en tu campus o comunidad</li>
+                    <li>• Orientación y canalización confidencial</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recursos y botones de acción -->
+    <div class="pt-1">
+        <h3 class="text-base font-bold text-[#241c29] uppercase tracking-wide mb-3">Recursos y botones de acción</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <button type="button"
+                    onclick="mostrarDetalle('Contactar orientador: solicita acompañamiento confidencial con orientación escolar o comunitaria.')"
+                    class="w-full bg-[#e38b52] hover:bg-[#d67b40] text-white font-bold text-xs py-3 px-4 rounded-xl transition cursor-pointer">
+                Contactar orientador
+            </button>
+
+            <button type="button"
+                    onclick="abrirModalQrAuxilio()"
+                    class="w-full bg-[#6d285b] hover:bg-[#571e48] text-white font-bold text-xs py-3 px-4 rounded-xl transition cursor-pointer">
+                Crear mi QR de Auxilio
+            </button>
+
+            <a href="{{ url_chappie_plan }}"
+               class="w-full text-center bg-white hover:bg-[#f9f6fc] text-[#241c29] border border-[#d9cde6] font-bold text-xs py-3 px-4 rounded-xl transition">
+                Crear plan de seguridad
+            </a>
+        </div>
+    </div>
+
+    <!-- Alerta dinámica -->
+    <div id="caja-detalle" class="hidden bg-[#5b1d4c] text-white p-4 rounded-xl text-xs sm:text-sm flex justify-between items-center gap-4 shadow-sm">
+        <span id="texto-detalle" class="leading-relaxed"></span>
+        <button type="button"
+                onclick="document.getElementById('caja-detalle').classList.add('hidden')"
+                class="text-xs font-semibold bg-[#7a2c67] hover:bg-[#8d3578] px-3 py-1.5 rounded-lg shrink-0 cursor-pointer">
+            Cerrar
+        </button>
+    </div>
+
+    <!-- Registro completo de Ficha & Código QR de Auxilio Rápido -->
+    <div id="modal-qr-auxilio" class="hidden bg-white border-2 border-[#6d285b] rounded-2xl p-5 sm:p-6 shadow-md space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#f0e9f6] pb-3">
+            <div>
+                <h4 class="text-base font-bold text-[#241c29]">Registro de Ficha de Auxilio Rápido</h4>
+                <p class="text-xs text-[#655b6b]">
+                    Llena de forma opcional y bajo tu consentimiento la información que quieras tener lista en tu ficha de auxilio.
+                </p>
+            </div>
+            <button type="button" onclick="document.getElementById('modal-qr-auxilio').classList.add('hidden')"
+                    class="text-xs font-semibold bg-[#f4eff8] hover:bg-[#e8def2] text-[#6d285b] px-3 py-1.5 rounded-lg cursor-pointer">
+                Cerrar ✕
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
+            <!-- Formulario de llenado (7 columnas) -->
+            <div class="lg:col-span-7 space-y-4">
+                <!-- Identificación y palabra clave -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-[#241c29] mb-1">Nombre o alias con el que te identifiquen</label>
+                        <input type="text" id="qr-alias" placeholder="Ej. Dilan / Alias seguro"
+                               class="w-full rounded-xl border border-[#dcd2e6] px-3 py-2 focus:outline-none focus:border-[#6d285b]">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-[#241c29] mb-1">Palabra o frase clave discreta (opcional)</label>
+                        <input type="text" id="qr-palabra-clave" placeholder="Ej. Preguntar por la tarea de física"
+                               class="w-full rounded-xl border border-[#dcd2e6] px-3 py-2 focus:outline-none focus:border-[#6d285b]">
+                    </div>
+                </div>
+
+                <!-- Contactos de confianza -->
+                <div class="bg-[#faf7fc] border border-[#ece2f5] rounded-xl p-3.5 space-y-2.5">
+                    <p class="font-bold text-[#6d285b]">Contactos de confianza (familiar, amigo/a, red de apoyo)</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" id="qr-contacto-1" placeholder="Contacto 1 (Familiar · nombre y tel.)"
+                               class="w-full rounded-lg border border-[#dcd2e6] bg-white px-3 py-2">
+                        <input type="text" id="qr-contacto-2" placeholder="Contacto 2 (Amistad / red / orientador)"
+                               class="w-full rounded-lg border border-[#dcd2e6] bg-white px-3 py-2">
+                    </div>
+                </div>
+
+                <!-- Situación o alerta breve -->
+                <div>
+                    <label class="block font-bold text-[#241c29] mb-1">Situación o alerta breve</label>
+                    <textarea id="qr-mensaje" rows="2"
+                              class="w-full rounded-xl border border-[#dcd2e6] px-3 py-2 focus:outline-none focus:border-[#6d285b]">Estoy en una situación de riesgo/violencia, por favor contacta a mi red de apoyo o canalízame.</textarea>
+                </div>
+
+                <!-- Refugio seguro, instrucción y apoyos especiales -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-[#241c29] mb-1">Punto o refugio seguro preferido (opcional)</label>
+                        <input type="text" id="qr-lugar-seguro" placeholder="Ej. Casa de confianza / área de orientación"
+                               class="w-full rounded-xl border border-[#dcd2e6] px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-[#241c29] mb-1">Apoyos especiales / notas (opcional)</label>
+                        <input type="text" id="qr-apoyos" placeholder="Ej. Mascota o menor a cargo, accesibilidad"
+                               class="w-full rounded-xl border border-[#dcd2e6] px-3 py-2">
+                    </div>
+                </div>
+
+                <!-- Datos médicos básicos opcionales -->
+                <div class="bg-[#fffaf4] border border-[#f5e3d3] rounded-xl p-3.5 space-y-2.5">
+                    <p class="font-bold text-[#241c29]">Datos médicos básicos opcionales</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <input type="text" id="qr-sangre" placeholder="Tipo de sangre (Ej. O+)"
+                               class="w-full rounded-lg border border-[#ead9c3] bg-white px-3 py-2">
+                        <input type="text" id="qr-alergias" placeholder="Alergias (Ej. Ninguna / Penicilina)"
+                               class="w-full rounded-lg border border-[#ead9c3] bg-white px-3 py-2">
+                        <input type="text" id="qr-medicamentos" placeholder="Medicamentos (Ej. Ninguno / Inhalador)"
+                               class="w-full rounded-lg border border-[#ead9c3] bg-white px-3 py-2">
+                    </div>
+                </div>
+
+                <!-- Nivel de privacidad y PIN corto -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-[#241c29] mb-1">Nivel de privacidad al escanear</label>
+                        <select id="qr-privacidad" class="w-full rounded-xl border border-[#dcd2e6] bg-white px-3 py-2">
+                            <option value="directa">Visible directo (alerta y contactos de confianza)</option>
+                            <option value="parcial">Parcial (oculta datos médicos sin PIN)</option>
+                            <option value="pin">Protegida con PIN corto (requiere PIN para ver detalles)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-[#241c29] mb-1">PIN corto (opcional, si usas PIN)</label>
+                        <input type="password" maxlength="6" id="qr-pin" placeholder="Ej. 1234"
+                               class="w-full rounded-xl border border-[#dcd2e6] px-3 py-2">
+                    </div>
+                </div>
+
+                <!-- Discreción y consentimiento -->
+                <div class="space-y-2 pt-1">
+                    <label class="flex items-center gap-2 cursor-pointer text-[#4a4052]">
+                        <input type="checkbox" id="qr-silencioso" checked class="accent-[#6d285b]">
+                        <span>Modo discreto / alerta silenciosa (sin sonido llamativo al abrir)</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-[#241c29] font-medium">
+                        <input type="checkbox" id="qr-consentimiento" checked class="accent-[#6d285b]">
+                        <span>Doy mi consentimiento para registrar esta ficha bajo el nivel de privacidad seleccionado.</span>
+                    </label>
+                </div>
+
+                <div class="flex flex-wrap gap-2.5">
+                    <button type="button" id="btn-guardar-ficha-qr" onclick="generarResumenQr()"
+                            class="bg-[#6d285b] hover:bg-[#571e48] text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">
+                        Guardar y generar ficha QR
+                    </button>
+                    <button type="button" onclick="limpiarFichaQr()"
+                            class="bg-[#f4eff8] hover:bg-[#e8def2] text-[#6d285b] font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer">
+                        Limpiar campos
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vista previa y QR (5 columnas) -->
+            <div class="lg:col-span-5">
+                <div id="preview-qr-box" class="h-full bg-[#faf6fd] border border-[#e6d8f0] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-white text-[#6d285b] border border-[#e2d6ee] px-2.5 py-1 rounded-full">
+                                Vista previa de ficha
+                            </span>
+                            <span id="qr-badge-privacidad" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white text-[#4a4052] border border-[#e2d6ee]">
+                                Visible directo
+                            </span>
+                        </div>
+
+                        <h5 id="qr-titulo-ficha" class="text-sm font-bold text-[#241c29]">Ficha de Auxilio · Lista para configurar</h5>
+
+                        <div class="my-3 flex items-center gap-3 bg-white border border-[#e2d6ee] rounded-xl p-3">
+                            <div id="qr-canvas-container" class="w-24 h-24 shrink-0 flex items-center justify-center bg-[#faf7fc] rounded-lg border border-[#ece2f5] text-[10px] text-center text-[#655b6b] p-1">
+                                QR listo al generar
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[10px] font-bold text-[#655b6b] uppercase">Enlace / Código de ficha</p>
+                                <p id="qr-codigo-texto" class="font-mono text-[11px] text-[#6d285b] break-all mt-0.5">
+                                    AUX-CENTINELA-01
+                                </p>
+                            </div>
+                        </div>
+
+                        <div id="qr-resumen-texto" class="text-xs text-[#4a4052] space-y-1.5 leading-relaxed">
+                            <p>• Completa los campos que desees (todo lo médico y contactos es opcional).</p>
+                            <p>• Elige si al escanear se muestra directo, parcial o protegido con PIN corto.</p>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-[#e6d8f0] pt-2.5 space-y-2">
+                        <p id="qr-estado-consentimiento" class="text-[11px] text-[#655b6b]">
+                            Estado: Pendiente de guardar y generar ficha bajo consentimiento.
+                        </p>
+                        <div class="no-print flex flex-wrap gap-2">
+                            <button type="button" onclick="imprimirFichaQr()"
+                                    class="bg-white hover:bg-[#f4eff8] text-[#6d285b] border border-[#d9cde6] font-bold text-[11px] px-3 py-1.5 rounded-lg transition cursor-pointer">
+                                Imprimir / Guardar PDF
+                            </button>
+                            <button type="button" onclick="descargarQrPng()"
+                                    class="bg-white hover:bg-[#f4eff8] text-[#6d285b] border border-[#d9cde6] font-bold text-[11px] px-3 py-1.5 rounded-lg transition cursor-pointer">
+                                Descargar imagen QR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Banner de Emergencia 911 -->
+    <div class="bg-[#fff5f5] border border-[#f9d6d6] rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+            <div class="w-9 h-9 rounded-lg bg-[#fde2e2] text-[#d9383a] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+            </div>
+            <div>
+                <p class="text-xs sm:text-sm font-bold text-[#241c29]">¿Estás en peligro inmediato? Llama al 911 · Emergencias 24/7.</p>
+                <p class="text-xs text-[#655b6b]">Si estás en peligro, aléjate del riesgo.</p>
+            </div>
+        </div>
+
+        <a href="tel:911" class="text-2xl sm:text-3xl font-extrabold text-[#d9383a] tracking-tight hover:opacity-85 transition">
+            911
+        </a>
+    </div>
+
+</div>
+
+<style>
+@media print {
+    body * { visibility: hidden; }
+    #preview-qr-box, #preview-qr-box * { visibility: visible; }
+    .no-print { display: none !important; }
+    #preview-qr-box {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+    }
+}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function mostrarDetalle(mensaje) {
+    const caja = document.getElementById('caja-detalle');
+    document.getElementById('texto-detalle').innerText = mensaje;
+    caja.classList.remove('hidden');
+    caja.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function abrirModalQrAuxilio() {
+    const modal = document.getElementById('modal-qr-auxilio');
+    modal.classList.remove('hidden');
+    modal.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function limpiarFichaQr() {
+    ['qr-alias', 'qr-palabra-clave', 'qr-contacto-1', 'qr-contacto-2', 'qr-lugar-seguro', 'qr-apoyos', 'qr-sangre', 'qr-alergias', 'qr-medicamentos', 'qr-pin'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    document.getElementById('qr-mensaje').value = 'Estoy en una situación de riesgo/violencia, por favor contacta a mi red de apoyo o canalízame.';
+    document.getElementById('qr-privacidad').value = 'directa';
+    document.getElementById('qr-silencioso').checked = true;
+    document.getElementById('qr-consentimiento').checked = true;
+}
+
+function renderizarQrVisual(urlFicha) {
+    const box = document.getElementById('qr-canvas-container');
+    box.innerHTML = '';
+    if (typeof QRCode !== 'undefined') {
+        new QRCode(box, {
+            text: urlFicha,
+            width: 88,
+            height: 88,
+            colorDark: '#241c29',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    } else {
+        box.textContent = 'Código generado';
+    }
+}
+
+function imprimirFichaQr() {
+    window.print();
+}
+
+function descargarQrPng() {
+    const container = document.getElementById('qr-canvas-container');
+    const canvas = container.querySelector('canvas');
+    const img = container.querySelector('img');
+    let dataUrl = '';
+
+    if (canvas) {
+        dataUrl = canvas.toDataURL('image/png');
+    } else if (img && img.src) {
+        dataUrl = img.src;
+    }
+
+    if (!dataUrl) {
+        alert('Primero genera la ficha QR para descargar la imagen.');
+        return;
+    }
+
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = 'qr-auxilio-centinela.png';
+    link.click();
+}
+
+async function generarResumenQr() {
+    const consentimiento = document.getElementById('qr-consentimiento').checked;
+    const estadoConsent = document.getElementById('qr-estado-consentimiento');
+    const btnGuardar = document.getElementById('btn-guardar-ficha-qr');
+
+    if (!consentimiento) {
+        estadoConsent.textContent = 'Debes marcar tu consentimiento para guardar y generar la ficha de auxilio.';
+        estadoConsent.className = 'text-[11px] font-semibold text-rose-700';
+        return;
+    }
+
+    const payload = {
+        alias: document.getElementById('qr-alias').value.trim() || 'Persona en resguardo',
+        palabra_clave: document.getElementById('qr-palabra-clave').value.trim(),
+        contacto_1: document.getElementById('qr-contacto-1').value.trim(),
+        contacto_2: document.getElementById('qr-contacto-2').value.trim(),
+        mensaje_alerta: document.getElementById('qr-mensaje').value.trim() || 'Estoy en una situación de riesgo/violencia, por favor contacta a mi red de apoyo o canalízame.',
+        refugio_seguro: document.getElementById('qr-lugar-seguro').value.trim(),
+        apoyos_especiales: document.getElementById('qr-apoyos').value.trim(),
+        tipo_sangre: document.getElementById('qr-sangre').value.trim(),
+        alergias: document.getElementById('qr-alergias').value.trim(),
+        medicamentos: document.getElementById('qr-medicamentos').value.trim(),
+        privacidad: document.getElementById('qr-privacidad').value,
+        pin: document.getElementById('qr-pin').value.trim(),
+        alerta_silenciosa: document.getElementById('qr-silencioso').checked,
+        consentimiento: true
+    };
+
+    if (btnGuardar) btnGuardar.disabled = true;
+    estadoConsent.textContent = 'Guardando ficha en base de datos...';
+    estadoConsent.className = 'text-[11px] font-semibold text-[#6d285b]';
+
+    let token = 'AUX-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    let guardadoBd = false;
+
+    try {
+        const resp = await fetch("{% url 'guardar_ficha_qr' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCookie("csrftoken")
+            },
+            body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (data.ok && data.token) {
+            token = data.token;
+            guardadoBd = true;
+        } else {
+            estadoConsent.textContent = data.mensaje || 'No se pudo guardar en BD; se generó vista previa local.';
+            estadoConsent.className = 'text-[11px] font-semibold text-amber-700';
+        }
+    } catch (err) {
+        estadoConsent.textContent = 'Sin conexión con el servidor; vista previa generada localmente.';
+        estadoConsent.className = 'text-[11px] font-semibold text-amber-700';
+    } finally {
+        if (btnGuardar) btnGuardar.disabled = false;
+    }
+
+    const urlFicha = `${window.location.origin}/auxilio/?ficha=${encodeURIComponent(token)}`;
+
+    document.getElementById('qr-titulo-ficha').textContent = `Ficha de Auxilio · ${payload.alias}`;
+    document.getElementById('qr-codigo-texto').textContent = urlFicha;
+    renderizarQrVisual(urlFicha);
+
+    const badgePriv = document.getElementById('qr-badge-privacidad');
+    let privacidadTexto = 'Visible directo';
+    if (payload.privacidad === 'pin') {
+        privacidadTexto = payload.pin ? 'Protegida con PIN corto' : 'PIN pendiente';
+    } else if (payload.privacidad === 'parcial') {
+        privacidadTexto = 'Parcial (médicos con PIN)';
+    }
+    badgePriv.textContent = privacidadTexto;
+
+    const c1Texto = payload.contacto_1 || 'Por definir';
+    const medicosResumen = [
+        payload.tipo_sangre && `Sangre: ${payload.tipo_sangre}`,
+        payload.alergias && `Alergias: ${payload.alergias}`,
+        payload.medicamentos && `Medicamentos: ${payload.medicamentos}`
+    ].filter(Boolean).join(' · ') || 'No compartidos';
+
+    document.getElementById('qr-resumen-texto').innerHTML = `
+        <p><strong>Alias:</strong> ${payload.alias}</p>
+        <p><strong>Red de apoyo:</strong> ${c1Texto}${payload.contacto_2 ? ' | ' + payload.contacto_2 : ''}</p>
+        <p><strong>Alerta:</strong> "${payload.mensaje_alerta}"</p>
+        ${payload.palabra_clave ? `<p><strong>Palabra clave:</strong> ${payload.palabra_clave}</p>` : ''}
+        ${payload.refugio_seguro ? `<p><strong>Refugio seguro:</strong> ${payload.refugio_seguro}</p>` : ''}
+        ${payload.apoyos_especiales ? `<p><strong>Apoyos especiales:</strong> ${payload.apoyos_especiales}</p>` : ''}
+        <p><strong>Datos médicos:</strong> ${medicosResumen}</p>
+        <p><strong>Privacidad:</strong> ${privacidadTexto} · ${payload.alerta_silenciosa ? 'Alerta silenciosa' : 'Alerta estándar'}</p>
+    `;
+
+    if (guardadoBd) {
+        estadoConsent.textContent = `Ficha guardada en MySQL (${token}) bajo consentimiento del usuario.`;
+        estadoConsent.className = 'text-[11px] font-semibold text-emerald-700';
+    }
+}
+</script>
+{% endblock %}

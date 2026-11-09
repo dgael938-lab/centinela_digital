@@ -1,0 +1,131 @@
+{% extends 'principal/base.html' %}
+{% load static %}
+
+{% block title %}Iniciar Sesión - Centinela Digital{% endblock %}
+
+{% block content %}
+<div class="dos-columnas-centinela w-full max-w-6xl mx-auto py-4">
+
+    <!-- Columna Izquierda -->
+    <div class="space-y-4 min-w-0">
+        <div class="flex items-center space-x-3.5">
+            <div class="w-12 h-12 rounded-xl border border-[#e6d8f0] bg-[#faf7fc] flex items-center justify-center p-1.5 overflow-hidden shrink-0">
+                <img src="{% static 'logo_escudo.png' %}" alt="Logo Centinela Digital" class="w-full h-full scale-125 object-contain">
+            </div>
+            <div>
+                <p class="font-bold text-sm sm:text-base text-[#241c29] tracking-wide">CENTINELA DIGITAL</p>
+                <p class="text-xs text-[#7c7282]">Detección · Canalización · Prevención</p>
+            </div>
+        </div>
+
+        <div>
+            <h2 class="text-3xl font-bold text-[#241c29] mb-1.5 leading-tight">Un espacio para ti.</h2>
+            <p class="text-[#655b6b] text-sm max-w-md leading-relaxed">
+                Tu seguridad emocional también importa. Encuentra apoyo y orientación a tu ritmo.
+            </p>
+        </div>
+
+        <!-- Tarjeta interactiva con la mano quieta y solo el corazón morado latiendo -->
+        <div class="tarjeta-icono-interactiva bg-gradient-to-r from-[#fcf6e8] via-[#fdf3e7] to-[#fae7dc] border border-[#f5e6d8] rounded-2xl p-4 text-center max-w-xs">
+            <div class="flex justify-center mb-1">
+                <div class="relative inline-flex items-center justify-center w-24 h-24">
+                    <img src="{% static 'mano_corazon.png' %}"
+                         alt="Atención confidencial 24/7"
+                         class="w-24 h-24 object-contain select-none">
+
+                    <svg viewBox="0 0 40 40"
+                         class="corazon-latido-unico absolute w-7 h-7 pointer-events-none"
+                         style="top: 56%; left: 52%; margin-top: -14px; margin-left: -14px;"
+                         fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path d="M27.5 11.5C24.8 8.6 20.4 8.6 17.7 11.5L16.5 12.8L15.3 11.5C12.6 8.6 8.2 8.6 5.5 11.5C2.8 14.4 2.8 19 5.5 21.9L16.5 33.5L27.5 21.9C30.2 19 30.2 14.4 27.5 11.5Z"
+                              fill="#a675f5" fill-opacity="0.9"/>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-[11px] font-semibold text-[#8c6a58] mt-1.5 uppercase tracking-wider">ATENCIÓN CONFIDENCIAL 24/7</p>
+        </div>
+    </div>
+
+    <!-- Columna Derecha -->
+    <div class="bg-[#f7f2fa] p-6 sm:p-8 rounded-3xl border border-[#efe8f4] min-w-0">
+        <h3 class="text-2xl font-bold text-[#241c29] mb-1">Iniciar sesión</h3>
+        <p class="text-xs text-[#7c7282] mb-4">Ingresa tu cuenta para continuar</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="block text-xs font-semibold text-[#4a4052] mb-1">Correo electrónico</label>
+                <input type="email" name="correo" placeholder="Ingresa tu correo electrónico" required
+                       class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#e6dfec] text-[#241c29] placeholder-[#a59ca9] focus:outline-none focus:ring-2 focus:ring-[#e38b52]/50 focus:border-[#e38b52] text-sm">
+            </div>
+
+            <div class="mb-1.5">
+                <label class="block text-xs font-semibold text-[#4a4052] mb-1">Contraseña</label>
+                <input type="password" name="password" placeholder="Ingresa tu contraseña" required
+                       class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#e6dfec] text-[#241c29] placeholder-[#a59ca9] focus:outline-none focus:ring-2 focus:ring-[#e38b52]/50 focus:border-[#e38b52] text-sm">
+            </div>
+
+            <div class="text-right mb-4">
+                <a href="#" class="text-xs font-semibold text-[#6d285b] hover:underline">¿Olvidaste tu contraseña?</a>
+            </div>
+
+            <button type="submit" class="w-full bg-[#e38b52] hover:bg-[#d67b40] text-white font-semibold py-2.5 rounded-xl transition text-sm mb-3.5">
+                Iniciar sesión
+            </button>
+
+            <div class="text-center">
+                <p class="text-xs text-[#7c7282]">
+                    ¿No tienes cuenta? <a href="{% url 'registro' %}" class="text-[#6d285b] font-semibold hover:underline">Crear cuenta</a>
+                </p>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<style>
+.dos-columnas-centinela {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: center;
+}
+
+@media (min-width: 768px) {
+    .dos-columnas-centinela {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+}
+
+.tarjeta-icono-interactiva {
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.tarjeta-icono-interactiva:hover {
+    transform: translateY(-4px) scale(1.02);
+    border-color: #d8b4fe;
+    box-shadow: 0 12px 24px -8px rgba(109, 40, 91, 0.16);
+}
+
+.tarjeta-icono-interactiva:active {
+    transform: translateY(-1px) scale(0.99);
+}
+
+.corazon-latido-unico {
+    transform-origin: center;
+    animation: pulsoCorazonMorado 1.8s ease-in-out infinite;
+}
+
+@keyframes pulsoCorazonMorado {
+    0%, 100% {
+        transform: scale(0.82);
+    }
+    50% {
+        transform: scale(1.12);
+    }
+}
+</style>
+{% endblock %}

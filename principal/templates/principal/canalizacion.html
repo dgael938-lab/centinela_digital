@@ -1,0 +1,207 @@
+{% extends 'principal/base.html' %}
+
+{% block title %}Canalización y Alternativas Constructivas — Centinela Digital{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-6xl mx-auto py-2 space-y-6">
+
+  <!-- Encabezado -->
+  <div class="bg-white rounded-2xl border border-[#ece6f2] p-6 shadow-xs">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold bg-[#f7eef5] text-[#6d285b] mb-2">
+          Canalización Emocional y Conductual
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#241c29]">Redirige lo que sientes hacia opciones seguras y constructivas</h2>
+        <p class="text-xs sm:text-sm text-[#655b6b] mt-1 max-w-3xl">
+          Ya sea que estés procesando lo que te ocurrió o que sientas frustración, rabia o impulsos que no quieres que se vuelvan violencia, aquí puedes identificar tu estado actual y elegir una ruta sana para regularlo y pedir apoyo.
+        </p>
+      </div>
+      <a href="{% url 'chappie' %}"
+         class="inline-flex items-center gap-2 bg-[#6d285b] hover:bg-[#571e48] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition hover:no-underline shrink-0">
+        <span>Hablar con Chappie</span>
+        <span>→</span>
+      </a>
+    </div>
+
+    <!-- Selector interactivo: ¿Qué estás sintiendo o qué impulso notas? -->
+    <div class="mt-6 pt-5 border-t border-[#f0e6ee]">
+      <p class="text-xs font-bold uppercase tracking-wider text-[#6d285b] mb-3">
+        1. Selecciona cómo te sientes o qué reacción quieres redirigir hoy
+      </p>
+      <div class="flex flex-wrap gap-2" id="botones-estado">
+        <button type="button" data-estado="rabia_impulso"
+                class="estado-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#6d285b] text-white transition cursor-pointer">
+          Rabia / Impulso de reaccionar mal
+        </button>
+        <button type="button" data-estado="miedo_alerta"
+                class="estado-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0] transition cursor-pointer">
+          Miedo / Tensión por lo ocurrido
+        </button>
+        <button type="button" data-estado="tristeza_desborde"
+                class="estado-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0] transition cursor-pointer">
+          Tristeza / Agotamiento emocional
+        </button>
+        <button type="button" data-estado="culpa_confusion"
+                class="estado-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0] transition cursor-pointer">
+          Confusión / Necesidad de poner límites
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel dinámico de redirección constructiva -->
+  <div id="panel-redireccion" class="bg-white rounded-2xl border border-[#ece6f2] p-6 shadow-xs space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 id="titulo-estado" class="text-lg font-bold text-[#241c29]">Rabia / Impulso de reaccionar mal</h3>
+        <p id="subtitulo-estado" class="text-xs sm:text-sm text-[#655b6b]">
+          Sentir enojo es humano; lastimar o escalar el conflicto no resuelve el fondo y puede traer consecuencias graves.
+        </p>
+      </div>
+      <span id="badge-enfoque" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#fff3eb] text-[#cf763d]">
+        Desescalar y actuar con autocontrol
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- Paso A: Pausa y descarga segura -->
+      <div class="p-4 rounded-xl bg-[#faf7fa] border border-[#ece6f2] space-y-2">
+        <p class="text-xs font-bold text-[#6d285b]">Paso 1 · Pausa física inmediata</p>
+        <p id="texto-paso-1" class="text-xs text-[#4a4052] leading-relaxed">
+          Aléjate unos minutos de la discusión o del detonante antes de responder. Haz 5 respiraciones lentas (inhala en 4 tiempos, sostén 4, exhala en 6) para bajar la activación del cuerpo.
+        </p>
+      </div>
+
+      <!-- Paso B: Alternativa constructiva -->
+      <div class="p-4 rounded-xl bg-[#faf7fa] border border-[#ece6f2] space-y-2">
+        <p class="text-xs font-bold text-[#6d285b]">Paso 2 · Alternativa constructiva</p>
+        <p id="texto-paso-2" class="text-xs text-[#4a4052] leading-relaxed">
+          Descarga la tensión en algo que no dañe a nadie ni a tus cosas: caminar rápido, escribir exactamente qué te molestó sin insultos o expresar tu límite con calma cuando estés sereno.
+        </p>
+      </div>
+
+      <!-- Paso C: Apoyo y canalización -->
+      <div class="p-4 rounded-xl bg-[#faf7fa] border border-[#ece6f2] space-y-2">
+        <p class="text-xs font-bold text-[#6d285b]">Paso 3 · Acompañamiento y canalización</p>
+        <p id="texto-paso-3" class="text-xs text-[#4a4052] leading-relaxed">
+          Si notas que pierdes el control con frecuencia o te cuesta manejar tus reacciones, busca orientación psicológica o de manejo emocional para construir herramientas estables.
+        </p>
+      </div>
+    </div>
+
+    <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#f3edf2]">
+      <span class="text-xs text-[#7c7282]">
+        ¿Quieres practicar cómo responder o ordenar lo que sientes?
+      </span>
+      <div class="flex flex-wrap gap-2.5">
+        <a href="{% url 'orientacion' %}"
+           class="px-4 py-2 rounded-xl bg-[#f7eef5] hover:bg-[#e5cce0] text-[#6d285b] text-xs font-semibold transition hover:no-underline">
+          Ver plan de acción
+        </a>
+        <a href="{% url 'chappie' %}"
+           class="px-4 py-2 rounded-xl bg-[#e38b52] hover:bg-[#cf763d] text-white text-xs font-semibold transition hover:no-underline">
+          Practicar con Chappie
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Canalización institucional y acompañamiento -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <div class="bg-white rounded-2xl border border-[#ece6f2] p-6 shadow-xs space-y-2">
+      <h4 class="font-bold text-[#241c29] text-sm">Atención psicológica y emocional</h4>
+      <p class="text-xs text-[#4a4052] leading-relaxed">
+        Espacios de escucha, regulación emocional y acompañamiento para procesar experiencias difíciles o aprender formas sanas de resolver conflictos.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[#ece6f2] p-6 shadow-xs space-y-2">
+      <h4 class="font-bold text-[#241c29] text-sm">Redes de apoyo y orientación</h4>
+      <p class="text-xs text-[#4a4052] leading-relaxed">
+        Conexión con servicios comunitarios, líneas de ayuda y personas de confianza que ayuden a sostener cambios reales sin juzgar.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[#ece6f2] p-6 shadow-xs space-y-2">
+      <h4 class="font-bold text-[#241c29] text-sm">Seguimiento de tu proceso</h4>
+      <p class="text-xs text-[#4a4052] leading-relaxed">
+        Registra tus avances y revisa el estado de tu atención en el módulo de seguimiento para mantener constancia en tu bienestar.
+      </p>
+      <a href="{% url 'seguimiento' %}" class="inline-block pt-1 text-xs font-semibold text-[#6d285b] hover:underline">
+        Ir a Seguimiento →
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  const datosEstados = {
+    rabia_impulso: {
+      titulo: "Rabia / Impulso de reaccionar mal",
+      subtitulo: "Sentir enojo es humano; lastimar o escalar el conflicto no resuelve el fondo y puede traer consecuencias graves.",
+      badge: "Desescalar y actuar con autocontrol",
+      paso1: "Aléjate unos minutos de la discusión o del detonante antes de responder. Haz 5 respiraciones lentas (inhala en 4 tiempos, sostén 4, exhala en 6) para bajar la activación del cuerpo.",
+      paso2: "Descarga la tensión en algo que no dañe a nadie ni a tus cosas: caminar rápido, escribir exactamente qué te molestó sin insultos o expresar tu límite con calma cuando estés sereno.",
+      paso3: "Si notas que pierdes el control con frecuencia o te cuesta manejar tus reacciones, busca orientación psicológica o de manejo emocional para construir herramientas estables."
+    },
+    miedo_alerta: {
+      titulo: "Miedo / Tensión por lo ocurrido",
+      subtitulo: "Estar en estado de alerta después de una mala experiencia es una reacción normal de defensa, no una debilidad.",
+      badge: "Buscar seguridad y calma progresiva",
+      paso1: "Ubícate en un lugar donde te sientas seguro y observa 5 cosas que ves, 4 que puedes tocar, 3 sonidos y 2 olores para volver al presente.",
+      paso2: "Apóyate en un plan de seguridad claro: ten a la mano contactos de confianza, evita aislarte por completo y prioriza tu integridad física y emocional.",
+      paso3: "Apóyate en instituciones de orientación o en tu ficha de auxilio si necesitas resguardo, asesoría o acompañamiento cercano."
+    },
+    tristeza_desborde: {
+      titulo: "Tristeza / Agotamiento emocional",
+      subtitulo: "Cuando el cansancio o el dolor se acumulan, es fácil sentirse saturado o reaccionar con irritabilidad.",
+      badge: "Cuidar el ánimo paso a paso",
+      paso1: "Permítete bajar el ritmo hoy: toma agua, descansa o haz una pausa breve sin exigirte resolver toda tu vida en un solo momento.",
+      paso2: "Pon en palabras lo que te duele o te pesa: hablar con alguien de confianza o escribir un breve desahogo ayuda a ordenar lo que sientes.",
+      paso3: "Si la tristeza o el agotamiento persisten o interfieren con tu día a día, acércate a apoyo psicológico profesional."
+    },
+    culpa_confusion: {
+      titulo: "Confusión / Necesidad de poner límites",
+      subtitulo: "A veces cuesta distinguir qué es sano, qué te corresponde y qué límite necesitas marcar.",
+      badge: "Claridad y límites saludables",
+      paso1: "Detente a separar los hechos de las suposiciones o presiones externas antes de tomar una decisión importante.",
+      paso2: "Practica decir 'no' o pedir respeto con frases breves, claras y firmes, sin justificar de más lo que no estás dispuesto a aceptar.",
+      paso3: "Revisa tu plan de orientación o conversa con Chappie para ordenar tus opciones con calma y respaldo."
+    }
+  };
+
+  const botones = document.querySelectorAll('.estado-btn');
+  const tituloEl = document.getElementById('titulo-estado');
+  const subtituloEl = document.getElementById('subtitulo-estado');
+  const badgeEl = document.getElementById('badge-enfoque');
+  const paso1El = document.getElementById('texto-paso-1');
+  const paso2El = document.getElementById('texto-paso-2');
+  const paso3El = document.getElementById('texto-paso-3');
+
+  botones.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const clave = btn.dataset.estado;
+      const info = datosEstados[clave];
+      if (!info) return;
+
+      botones.forEach(b => {
+        b.classList.remove('bg-[#6d285b]', 'text-white');
+        b.classList.add('bg-[#f7eef5]', 'text-[#6d285b]', 'hover:bg-[#e5cce0]');
+      });
+      btn.classList.remove('bg-[#f7eef5]', 'text-[#6d285b]', 'hover:bg-[#e5cce0]');
+      btn.classList.add('bg-[#6d285b]', 'text-white');
+
+      tituloEl.textContent = info.titulo;
+      subtituloEl.textContent = info.subtitulo;
+      badgeEl.textContent = info.badge;
+      paso1El.textContent = info.paso1;
+      paso2El.textContent = info.paso2;
+      paso3El.textContent = info.paso3;
+    });
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,386 @@
+{% extends 'principal/base.html' %}
+{% load static %}
+
+{% block title %}Evaluación de Riesgo - Centinela Digital{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-6xl mx-auto py-4 px-2 sm:px-4">
+    <!-- Encabezado de sección -->
+    <div class="mb-4">
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#241c29]">Evaluación de Riesgo · Reporte Guiado</h2>
+        <p class="text-xs sm:text-sm text-[#655b6b] mt-1">
+            Responde con franqueza y avanza paso a paso. La información recibida es estrictamente reservada.
+        </p>
+    </div>
+
+    <!-- Barra de progreso horizontal: PASO 1 a PASO 4 -->
+    <div class="bg-white rounded-2xl border border-[#ece6f2] shadow-sm px-4 sm:px-6 py-4 mb-5">
+        <div class="relative flex items-center justify-between gap-2">
+            <!-- Línea base -->
+            <div class="hidden sm:block absolute top-3.5 left-8 right-8 h-0.5 bg-[#e6dff0] z-0"></div>
+            <!-- Línea activa -->
+            <div id="barra-progreso-activa"
+                 class="hidden sm:block absolute top-3.5 left-8 h-0.5 bg-[#6d285b] z-0 transition-all duration-300"
+                 style="width: 0%;"></div>
+
+            <button type="button" onclick="irPaso(1)" class="relative z-10 flex flex-col items-center gap-1.5 cursor-pointer group">
+                <span id="dot-1" class="w-7 h-7 rounded-full bg-[#6d285b] text-white text-xs font-bold flex items-center justify-center shadow-xs transition">
+                    1
+                </span>
+                <span id="lbl-1" class="text-[11px] font-bold text-[#6d285b]">PASO 1: Ámbito</span>
+            </button>
+
+            <button type="button" onclick="irPaso(2)" class="relative z-10 flex flex-col items-center gap-1.5 cursor-pointer group">
+                <span id="dot-2" class="w-7 h-7 rounded-full bg-white border-2 border-[#cbbad9] text-[#655b6b] text-xs font-bold flex items-center justify-center transition">
+                    2
+                </span>
+                <span id="lbl-2" class="text-[11px] font-semibold text-[#655b6b]">PASO 2: Señales</span>
+            </button>
+
+            <button type="button" onclick="irPaso(3)" class="relative z-10 flex flex-col items-center gap-1.5 cursor-pointer group">
+                <span id="dot-3" class="w-7 h-7 rounded-full bg-white border-2 border-[#cbbad9] text-[#655b6b] text-xs font-bold flex items-center justify-center transition">
+                    3
+                </span>
+                <span id="lbl-3" class="text-[11px] font-semibold text-[#655b6b]">PASO 3: Frecuencia</span>
+            </button>
+
+            <button type="button" onclick="irPaso(4)" class="relative z-10 flex flex-col items-center gap-1.5 cursor-pointer group">
+                <span id="dot-4" class="w-7 h-7 rounded-full bg-white border-2 border-[#cbbad9] text-[#655b6b] text-xs font-bold flex items-center justify-center transition">
+                    4
+                </span>
+                <span id="lbl-4" class="text-[11px] font-semibold text-[#655b6b]">PASO 4: Tu Relato</span>
+            </button>
+        </div>
+    </div>
+
+    <form method="POST" id="form-evaluacion">
+        {% csrf_token %}
+
+        <div class="evaluacion-grid">
+            <!-- Columna izquierda: Pasos -->
+            <div class="min-w-0 space-y-4">
+
+                <!-- PASO 1 -->
+                <section id="bloque-paso-1" class="bg-white rounded-2xl border border-[#ece6f2] shadow-sm p-5">
+                    <div class="flex items-center justify-between text-xs mb-2">
+                        <span class="font-bold text-[#6d285b]">Paso 1 de 4 · Ámbito</span>
+                        <span class="font-semibold tracking-wider text-[#655b6b] uppercase">PASO 1</span>
+                    </div>
+
+                    <div class="bg-[#2e3a4d] text-white rounded-xl p-3.5 font-semibold text-sm leading-snug mb-3.5">
+                        ¿En qué espacio o relación ocurre principalmente la situación?
+                    </div>
+
+                    <div class="space-y-2 text-xs sm:text-sm text-[#4a4052]">
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg hover:bg-[#faf6fd]">
+                            <input type="radio" name="ambito" value="Familiar / Casa" class="evaluacion-input accent-[#6d285b]" checked>
+                            <span>Familiar / en casa</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg hover:bg-[#faf6fd]">
+                            <input type="radio" name="ambito" value="Pareja / Relación" class="evaluacion-input accent-[#6d285b]">
+                            <span>Pareja / relación</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg hover:bg-[#faf6fd]">
+                            <input type="radio" name="ambito" value="Escolar / Académico" class="evaluacion-input accent-[#6d285b]">
+                            <span>Escolar / académico</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg hover:bg-[#faf6fd]">
+                            <input type="radio" name="ambito" value="Laboral" class="evaluacion-input accent-[#6d285b]">
+                            <span>Laboral</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg hover:bg-[#faf6fd]">
+                            <input type="radio" name="ambito" value="Comunitario / Calle" class="evaluacion-input accent-[#6d285b]">
+                            <span>Comunitario / calle</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg hover:bg-[#faf6fd]">
+                            <input type="radio" name="ambito" value="Digital / Redes" class="evaluacion-input accent-[#6d285b]">
+                            <span>Digital / redes sociales</span>
+                        </label>
+                    </div>
+
+                    <div class="mt-5 flex justify-end">
+                        <button type="button" onclick="irPaso(2)"
+                                class="bg-[#8b3d75] hover:bg-[#763062] text-white text-xs font-bold tracking-wider uppercase px-4 py-2 rounded-lg transition cursor-pointer">
+                            SIGUIENTE →
+                        </button>
+                    </div>
+                </section>
+
+                <!-- PASO 2 -->
+                <section id="bloque-paso-2" class="bg-white rounded-2xl border border-[#ece6f2] shadow-sm p-5">
+                    <div class="flex items-center justify-between text-xs mb-2">
+                        <span class="font-bold text-[#6d285b]">Paso 2 de 4 · Señales cercanas</span>
+                        <span class="font-semibold tracking-wider text-[#655b6b] uppercase">PASO 2</span>
+                    </div>
+
+                    <div class="bg-[#4a5568] text-white rounded-xl p-3.5 font-semibold text-sm leading-snug mb-3.5">
+                        Elige las situaciones o señales que se acerquen a lo que estás viviendo:
+                    </div>
+
+                    <div class="space-y-2 text-xs sm:text-sm text-[#4a4052]">
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg hover:bg-[#faf6fd]">
+                            <input type="checkbox" name="senales" value="Violencia Psicológica" data-peso="1" class="evaluacion-input accent-[#6d285b]">
+                            <span>Violencia psicológica / manipulación</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg hover:bg-[#faf6fd]">
+                            <input type="checkbox" name="senales" value="Control digital" data-peso="1" class="evaluacion-input accent-[#6d285b]">
+                            <span>Control digital / revisión de celular o redes</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg hover:bg-[#faf6fd]">
+                            <input type="checkbox" name="senales" value="Mensajes hostiles" data-peso="1" class="evaluacion-input accent-[#6d285b]">
+                            <span>Mensajes hostiles, insultos o críticas</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg hover:bg-[#faf6fd]">
+                            <input type="checkbox" name="senales" value="Aislamiento o control" data-peso="1" class="evaluacion-input accent-[#6d285b]">
+                            <span>Aislamiento de amistades o familia</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg hover:bg-[#faf6fd]">
+                            <input type="checkbox" name="senales" value="Amenazas o intimidación" data-peso="2" class="evaluacion-input accent-[#6d285b]">
+                            <span>Amenazas o intimidación</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg hover:bg-[#faf6fd]">
+                            <input type="checkbox" name="senales" value="Daño o contacto físico" data-peso="2" class="evaluacion-input accent-[#6d285b]">
+                            <span>Daño o contacto físico</span>
+                        </label>
+                    </div>
+
+                    <div class="mt-5 flex justify-end">
+                        <button type="button" onclick="irPaso(3)"
+                                class="bg-[#8b3d75] hover:bg-[#763062] text-white text-xs font-bold tracking-wider uppercase px-4 py-2 rounded-lg transition cursor-pointer">
+                            SIGUIENTE →
+                        </button>
+                    </div>
+                </section>
+
+                <!-- PASO 3 -->
+                <section id="bloque-paso-3" class="bg-white rounded-2xl border border-[#ece6f2] shadow-sm p-5">
+                    <div class="flex items-center justify-between text-xs mb-2">
+                        <span class="font-bold text-[#6d285b]">Paso 3 de 4 · Frecuencia y seguridad</span>
+                        <span class="font-semibold tracking-wider text-[#655b6b] uppercase">PASO 3</span>
+                    </div>
+
+                    <div class="bg-[#2e3a4d] text-white rounded-xl p-3.5 font-semibold text-sm leading-snug mb-3.5">
+                        ¿Con qué frecuencia ocurre y sientes peligro inmediato hoy?
+                    </div>
+
+                    <div class="space-y-2 text-xs sm:text-sm text-[#4a4052] mb-4">
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg hover:bg-[#faf6fd]">
+                            <input type="radio" name="frecuencia" value="Una vez reciente" data-extra="0" class="evaluacion-input accent-[#6d285b]" checked>
+                            <span>Una vez reciente</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg hover:bg-[#faf6fd]">
+                            <input type="radio" name="frecuencia" value="Frecuente / Escalando" data-extra="2" class="evaluacion-input accent-[#6d285b]">
+                            <span>Frecuente / escalando</span>
+                        </label>
+                    </div>
+
+                    <p class="text-xs font-bold text-[#241c29] mb-2">¿Estás en peligro inmediato o sientes temor ahora mismo?</p>
+                    <div class="space-y-2 text-xs sm:text-sm text-[#4a4052]">
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg hover:bg-[#faf6fd]">
+                            <input type="radio" name="riesgo_inmediato" value="no" class="evaluacion-input accent-[#6d285b]" checked>
+                            <span>No en este momento</span>
+                        </label>
+                        <label class="flex items-center space-x-2.5 cursor-pointer p-2 rounded-lg bg-rose-50/50">
+                            <input type="radio" name="riesgo_inmediato" value="si" class="evaluacion-input accent-rose-600">
+                            <span class="font-semibold text-rose-700">Sí, necesito apoyo urgente</span>
+                        </label>
+                    </div>
+
+                    <div class="mt-5 flex justify-end">
+                        <button type="button" onclick="irPaso(4)"
+                                class="bg-[#8b3d75] hover:bg-[#763062] text-white text-xs font-bold tracking-wider uppercase px-4 py-2 rounded-lg transition cursor-pointer">
+                            SIGUIENTE →
+                        </button>
+                    </div>
+                </section>
+
+                <!-- PASO 4: Relato libre + opción anónima -->
+                <section id="bloque-paso-4" class="bg-white rounded-2xl border border-[#ece6f2] shadow-sm p-5">
+                    <div class="flex items-center justify-between text-xs mb-2">
+                        <span class="font-bold text-[#6d285b]">Paso 4 de 4 · Tu Relato</span>
+                        <span class="font-semibold tracking-wider text-[#655b6b] uppercase">PASO 4</span>
+                    </div>
+
+                    <div class="bg-[#4a5568] text-white rounded-xl p-3.5 font-semibold text-sm leading-snug mb-3.5">
+                        Cuéntalo con tus propias palabras (confidencial)
+                    </div>
+
+                    <textarea
+                        id="descripcion_libre"
+                        name="descripcion_libre"
+                        rows="4"
+                        placeholder="Escribe aquí lo que estás pasando, cómo te sientes o qué apoyo necesitas..."
+                        class="w-full rounded-xl border border-[#dcd2e6] p-3 text-xs sm:text-sm text-[#241c29] focus:outline-none focus:border-[#6d285b]"
+                    ></textarea>
+
+                    <label class="mt-3 flex items-center gap-2 text-xs text-[#4a4052] cursor-pointer bg-[#f8f3fc] p-2.5 rounded-xl border border-[#e6d8f0]">
+                        <input type="checkbox" name="es_anonimo" value="1" class="accent-[#6d285b]">
+                        <span>Registrar como reporte confidencial / anónimo</span>
+                    </label>
+
+                    <div class="mt-5 flex justify-end">
+                        <button type="submit"
+                                class="bg-[#6d285b] hover:bg-[#571e48] text-white text-xs font-bold tracking-wider uppercase px-4 py-2.5 rounded-lg transition cursor-pointer">
+                            FINALIZAR Y VER RECOMENDACIONES
+                        </button>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- Tarjeta Lateral Dinámica -->
+            <aside class="bg-[#fffaf5] p-5 rounded-2xl border border-[#f5e3d3] shadow-sm flex flex-col justify-between min-w-0 h-fit lg:sticky lg:top-4">
+                <div>
+                    <div class="flex justify-center mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-white border border-[#e6d8f0] flex items-center justify-center p-1.5 overflow-hidden shadow-2xs">
+                            <img src="{% static 'logo_escudo.png' %}" alt="Logo Centinela Digital" class="w-full h-full scale-125 object-contain">
+                        </div>
+                    </div>
+
+                    <p class="text-[11px] font-bold text-[#7c7282] text-center uppercase tracking-wider">
+                        TU NIVEL DE RIESGO ESTIMADO:
+                    </p>
+
+                    <div id="nivel-riesgo"
+                         class="bg-emerald-500 text-white font-bold text-xs tracking-wider uppercase text-center py-2 rounded-lg my-3 shadow-sm transition-all duration-300">
+                        RIESGO BAJO
+                    </div>
+
+                    <p id="conteo-senales" class="text-[11px] text-center text-[#655b6b] mb-3">
+                        0 señales seleccionadas
+                    </p>
+
+                    <h4 class="font-bold text-[#241c29] text-xs mt-2 mb-2">Te recomendamos:</h4>
+                    <ul id="desc-recomendacion" class="text-xs text-[#4a4052] space-y-1.5 list-disc pl-4">
+                        <li>Mantener redes de apoyo saludables y de confianza.</li>
+                        <li>Identificar límites personales y recursos preventivos.</li>
+                    </ul>
+                </div>
+
+                <div class="mt-6 space-y-2">
+                    <button type="submit"
+                            class="block w-full text-center bg-[#6d285b] hover:bg-[#571e48] text-white font-bold text-xs py-2.5 rounded-lg uppercase tracking-wider transition cursor-pointer">
+                        FINALIZAR Y VER RECOMENDACIONES
+                    </button>
+                    <a href="{% url 'login' %}"
+                       class="block w-full text-center bg-white hover:bg-slate-50 text-[#4a4052] border border-slate-200 font-semibold text-xs py-2 rounded-lg uppercase tracking-wider transition">
+                        VOLVER AL INICIO
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </form>
+</div>
+
+<style>
+.evaluacion-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+@media (min-width: 960px) {
+    .evaluacion-grid {
+        grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    }
+}
+</style>
+
+<script>
+    let pasoActual = 1;
+
+    function actualizarBarraProgreso(paso) {
+        pasoActual = paso;
+        const porcentajes = { 1: "0%", 2: "33.3%", 3: "66.6%", 4: "100%" };
+        const barra = document.getElementById("barra-progreso-activa");
+        if (barra) barra.style.width = porcentajes[paso] || "0%";
+
+        for (let i = 1; i <= 4; i++) {
+            const dot = document.getElementById(`dot-${i}`);
+            const lbl = document.getElementById(`lbl-${i}`);
+            if (!dot || !lbl) continue;
+
+            if (i < paso) {
+                dot.className = "w-7 h-7 rounded-full bg-[#6d285b] text-white text-xs font-bold flex items-center justify-center shadow-xs transition";
+                dot.textContent = "✓";
+                lbl.className = "text-[11px] font-bold text-[#6d285b]";
+            } else if (i === paso) {
+                dot.className = "w-7 h-7 rounded-full bg-[#6d285b] text-white text-xs font-bold flex items-center justify-center ring-4 ring-purple-100 transition";
+                dot.textContent = String(i);
+                lbl.className = "text-[11px] font-bold text-[#241c29]";
+            } else {
+                dot.className = "w-7 h-7 rounded-full bg-white border-2 border-[#cbbad9] text-[#655b6b] text-xs font-bold flex items-center justify-center transition";
+                dot.textContent = String(i);
+                lbl.className = "text-[11px] font-semibold text-[#655b6b]";
+            }
+        }
+    }
+
+    function irPaso(paso) {
+        actualizarBarraProgreso(paso);
+        const bloque = document.getElementById(`bloque-paso-${paso}`);
+        if (bloque) {
+            bloque.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    }
+
+    const inputs = document.querySelectorAll(".evaluacion-input");
+    inputs.forEach(input => input.addEventListener("change", calcularRiesgo));
+
+    function calcularRiesgo() {
+        const badgeRiesgo = document.getElementById("nivel-riesgo");
+        const listaRecomendaciones = document.getElementById("desc-recomendacion");
+        const conteoSenales = document.getElementById("conteo-senales");
+
+        const senalesMarcadas = document.querySelectorAll('input[name="senales"]:checked');
+        if (conteoSenales) {
+            conteoSenales.textContent = `${senalesMarcadas.length} señal(es) seleccionada(s)`;
+        }
+
+        let puntajeTotal = 0;
+        senalesMarcadas.forEach(cb => {
+            puntajeTotal += parseInt(cb.dataset.peso || "1", 10) || 1;
+        });
+
+        const freqChecked = document.querySelector('input[name="frecuencia"]:checked');
+        if (freqChecked) {
+            puntajeTotal += parseInt(freqChecked.dataset.extra || "0", 10) || 0;
+        }
+
+        const inmediatoChecked = document.querySelector('input[name="riesgo_inmediato"]:checked');
+        const esUrgente = inmediatoChecked && inmediatoChecked.value === "si";
+        if (esUrgente) {
+            puntajeTotal += 3;
+        }
+
+        if (esUrgente || puntajeTotal >= 5) {
+            badgeRiesgo.innerText = "RIESGO ALTO (NIVEL 3)";
+            badgeRiesgo.className = "bg-rose-600 text-white font-bold text-xs tracking-wider uppercase text-center py-2 rounded-lg my-3 shadow-sm transition-all duration-300";
+            listaRecomendaciones.innerHTML = `
+                <li>Prioriza resguardarte en un lugar seguro y evita confrontar.</li>
+                <li>Ten lista una persona de confianza y líneas de apoyo inmediatas (911 / 800 911 2000).</li>
+                <li>Elabora tu plan de seguridad con Chappie en orientación.</li>
+            `;
+        } else if (puntajeTotal >= 2) {
+            badgeRiesgo.innerText = "RIESGO MEDIO (NIVEL 2)";
+            badgeRiesgo.className = "bg-[#e38b52] text-white font-bold text-xs tracking-wider uppercase text-center py-2 rounded-lg my-3 shadow-sm transition-all duration-300";
+            listaRecomendaciones.innerHTML = `
+                <li>Comparte lo que estás viviendo con alguien de confianza.</li>
+                <li>Anota fechas, mensajes o situaciones relevantes si es seguro hacerlo.</li>
+                <li>Acércate a orientación y arma tu plan preventivo.</li>
+            `;
+        } else {
+            badgeRiesgo.innerText = "RIESGO BAJO (NIVEL 1)";
+            badgeRiesgo.className = "bg-emerald-500 text-white font-bold text-xs tracking-wider uppercase text-center py-2 rounded-lg my-3 shadow-sm transition-all duration-300";
+            listaRecomendaciones.innerHTML = `
+                <li>Mantener redes de apoyo saludables y de confianza.</li>
+                <li>Identificar límites personales y recursos preventivos.</li>
+            `;
+        }
+    }
+
+    actualizarBarraProgreso(1);
+    calcularRiesgo();
+</script>
+{% endblock %}
