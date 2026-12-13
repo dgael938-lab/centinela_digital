@@ -1,4 +1,4 @@
-from pathlib import Path
+﻿from pathlib import Path
 import os
 from dotenv import load_dotenv
 
@@ -7,15 +7,11 @@ load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 SECRET_KEY = os.getenv("SECRET_KEY", "clave-temporal-solo-desarrollo")
 DEBUG = os.getenv("DEBUG", "True") == "True" or os.getenv("DEBUG") == "1"
-<<<<<<< HEAD
 
 raw_hosts = os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost,192.168.0.137")
 ALLOWED_HOSTS = [h.strip() for h in raw_hosts.split(",") if h.strip()]
 if "192.168.0.137" not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append("192.168.0.137")
-=======
-ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
->>>>>>> 73f343cefff2af00ecfe22b702902d53b08f7440
 
 
 INSTALLED_APPS = [
@@ -25,10 +21,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-<<<<<<< HEAD
     'principal',
-=======
->>>>>>> 73f343cefff2af00ecfe22b702902d53b08f7440
 ]
 
 MIDDLEWARE = [
@@ -46,18 +39,11 @@ ROOT_URLCONF = 'centinela_digital.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-<<<<<<< HEAD
         'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.debug',
-=======
-        'DIRS': [],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
->>>>>>> 73f343cefff2af00ecfe22b702902d53b08f7440
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
@@ -115,12 +101,9 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
-<<<<<<< HEAD
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
-=======
->>>>>>> 73f343cefff2af00ecfe22b702902d53b08f7440
 
 
 # Email
@@ -130,17 +113,4 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
-<<<<<<< HEAD
 }
-=======
-}
-INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'principal', 
-]
->>>>>>> 73f343cefff2af00ecfe22b702902d53b08f7440
