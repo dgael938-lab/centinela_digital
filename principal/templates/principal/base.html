@@ -61,14 +61,6 @@
     <nav aria-label="Menú principal de interfaces"
          class="bg-white border-b border-[#efe6ee] px-6 sm:px-8 py-2.5 flex flex-wrap items-center gap-2">
         {% if usuario_sesion %}
-            <a href="{% url 'login' %}"
-               class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'login' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
-                Inicio / Login
-            </a>
-            <a href="{% url 'registro' %}"
-               class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'registro' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
-                Registro
-            </a>
             <a href="{% url 'deteccion' %}"
                class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'deteccion' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
                 Detección
@@ -76,15 +68,14 @@
             <a href="{% url 'evaluacion' %}"
                class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'evaluacion' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
                 Evaluación
-            </a>
-            <a href="{% url 'canalizacion' %}"
-               class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'canalizacion' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
-                Canalización
-            </a>
+                </a>
             <a href="{% url 'orientacion' %}"
                class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'orientacion' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
                 Orientación
             </a>
+            <a href="{% url 'canalizacion' %}"
+               class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'canalizacion' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
+                Canalización
             <a href="{% url 'seguimiento' %}"
                class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'seguimiento' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
                 Seguimiento

@@ -1,449 +1,260 @@
+{% extends "principal/base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Seguimiento al estado de la atención — Centinela Digital</title>
-  <link rel="stylesheet" href="{% static 'css/estilos.css' %}" />
-  <style>
-    :root {
-      --ciruela: #6d285b;
-      --ciruela-oscuro: #4e1b41;
-      --ciruela-suave: #f7eef5;
-      --ciruela-borde: #e5cce0;
-      --durazno: #e38b52;
-      --durazno-hover: #cf763d;
-      --texto: #241c29;
-      --texto-muted: #6b5e73;
-      --fondo: #faf7fa;
-      --blanco: #ffffff;
-    }
 
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      margin: 0;
-      background: var(--fondo);
-      color: var(--texto);
-    }
+{% block title %}Seguimiento al estado de la atención — Centinela Digital{% endblock %}
 
-    .topbar {
-      background: var(--ciruela);
-      color: var(--blanco);
-      padding: 14px 28px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
+{% block extra_head %}
+<style>
+  .paso-timeline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    border: 1px solid transparent;
+    transition: background 0.2s, border-color 0.2s;
+  }
 
-    .topbar-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+  .paso-timeline:hover {
+    background: #f7eef5;
+    border-color: #ead5e6;
+  }
 
-    .topbar-brand img {
-      width: 36px;
-      height: 36px;
-      object-fit: contain;
-    }
+  .paso-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    background: #ece6ec;
+    color: #241c29;
+    flex-shrink: 0;
+  }
 
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+  .paso-timeline.completado .paso-num {
+    background: #e38b52;
+    color: #ffffff;
+  }
 
-    .topbar-chappie {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--blanco);
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      text-decoration: none;
-      transition: background 0.2s;
-    }
+  .paso-timeline.activo {
+    background: #fbf3f9;
+    border-color: #d8b4d0;
+  }
 
-    .topbar-chappie:hover {
-      background: rgba(255, 255, 255, 0.26);
-      text-decoration: none;
-    }
+  .paso-timeline.activo .paso-num {
+    background: #6d285b;
+    color: #ffffff;
+    box-shadow: 0 0 0 3px #e5cce0;
+  }
+</style>
+{% endblock %}
 
-    .topbar-usuario {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 15px;
-      border-radius: 999px;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--blanco);
-      background: rgba(255, 255, 255, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      text-decoration: none;
-      transition: background 0.2s, color 0.2s;
-    }
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl sm:text-3xl font-bold text-[#241c29]">Seguimiento al estado de la atención</h1>
+  <p class="text-sm text-[#6b5e73] mt-1">Sigue el estado de la atención del caso.</p>
+</div>
 
-    .topbar-usuario:hover {
-      background: var(--blanco);
-      color: var(--ciruela);
-      text-decoration: none;
-    }
+<div class="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6 items-start">
+  <section class="bg-white border border-[#f0e6ee] rounded-2xl p-5 shadow-sm">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <h2 class="text-lg font-bold text-[#241c29] m-0">Línea de tiempo del caso</h2>
+      <span id="etiquetaEtapaActual" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#f7eef5] text-[#6d285b]">
+        Etapa 1: Recibido
+      </span>
+    </div>
 
-    .nav-superior {
-      background: var(--blanco);
-      border-bottom: 1px solid #efe6ee;
-      padding: 12px 28px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    <div class="paso-timeline" data-paso="1" data-nombre="Recibido"><span class="paso-num">1</span><span>Recibido</span></div>
+    <div class="paso-timeline" data-paso="2" data-nombre="En revisión"><span class="paso-num">2</span><span>En revisión</span></div>
+    <div class="paso-timeline" data-paso="3" data-nombre="Canalizado"><span class="paso-num">3</span><span>Canalizado</span></div>
+    <div class="paso-timeline" data-paso="4" data-nombre="En atención"><span class="paso-num">4</span><span>En atención</span></div>
+    <div class="paso-timeline" data-paso="5" data-nombre="Cerrado"><span class="paso-num">5</span><span>Cerrado</span></div>
 
-    .nav-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--ciruela);
-      background: var(--ciruela-suave);
-      text-decoration: none;
-      transition: background 0.2s, color 0.2s;
-    }
+    <button type="button"
+            id="btnAvanzarEtapa"
+            class="mt-3 w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-[#6d285b] hover:bg-[#581f49] text-white transition cursor-pointer">
+      Avanzar etapa →
+    </button>
+  </section>
 
-    .nav-pill:hover {
-      background: var(--ciruela-borde);
-      color: var(--ciruela-oscuro);
-      text-decoration: none;
-    }
+  <section class="bg-white border border-[#f0e6ee] rounded-2xl p-6 shadow-sm">
+    <form id="formSeguimiento" method="post">
+      {% csrf_token %}
+      <input type="hidden" id="etapa_actual_input" name="etapa_actual" value="1">
 
-    .nav-pill.activa {
-      background: var(--ciruela);
-      color: var(--blanco);
-    }
+      <h2 class="text-lg font-bold text-[#241c29] mt-0 mb-1">Registro y testimonio del caso</h2>
+      <p class="text-xs sm:text-sm text-[#6b5e73] mb-4">
+        Comparte cómo has avanzado o cómo te has sentido durante el proceso. Para ajustar tus canales de aviso, ve a tu
+        <a href="{% url 'perfil' %}" class="text-[#6d285b] font-semibold hover:underline">Perfil</a>.
+      </p>
 
-    .container {
-      max-width: 1120px;
-      margin: 28px auto;
-      padding: 0 20px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-
-    @media (max-width: 820px) {
-      .grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .card {
-      background: var(--blanco);
-      border: 1px solid #f0e6ee;
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 4px 18px rgba(36, 28, 41, 0.06);
-    }
-
-    .paso-timeline {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      margin-bottom: 8px;
-      transition: background 0.2s;
-    }
-
-    .paso-timeline:hover {
-      background: var(--ciruela-suave);
-    }
-
-    .paso-num {
-      width: 28px;
-      height: 28px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 13px;
-      background: #ece6ec;
-      color: var(--texto);
-      flex-shrink: 0;
-    }
-
-    .paso-timeline.completado .paso-num {
-      background: var(--durazno);
-      color: var(--blanco);
-    }
-
-    .paso-timeline.activo .paso-num {
-      background: var(--ciruela);
-      color: var(--blanco);
-      box-shadow: 0 0 0 3px var(--ciruela-borde);
-    }
-
-    .field {
-      margin-bottom: 18px;
-    }
-
-    label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 6px;
-      font-size: 14px;
-    }
-
-    textarea {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 10px 12px;
-      border: 1px solid #d6cbd4;
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: inherit;
-      background: var(--blanco);
-      color: var(--texto);
-    }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    .btn-primary {
-      background: var(--durazno);
-      color: var(--blanco);
-      width: 100%;
-      padding: 12px 18px;
-    }
-
-    .btn-primary:hover {
-      background: var(--durazno-hover);
-    }
-
-    .btn-secondary {
-      background: var(--ciruela-suave);
-      color: var(--ciruela);
-      border: 1px solid var(--ciruela-borde);
-      margin-top: 8px;
-      width: 100%;
-    }
-
-    .btn-secondary:hover {
-      background: var(--ciruela-borde);
-    }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="topbar-brand">
-      <img src="{% static 'logo_escudo.png' %}" alt="Centinela Digital" />
-      <div>
-        <strong>CENTINELA DIGITAL</strong>
-        <div style="font-size: 11px; letter-spacing: 0.06em; opacity: 0.88;">DETECCIÓN · CANALIZACIÓN · PREVENCIÓN</div>
+      <div class="mb-4">
+        <label for="testimonio" class="block text-sm font-semibold text-[#241c29] mb-1.5">
+          Testimonio <span class="font-normal text-[#6b5e73]">(Opcional)</span>
+        </label>
+        <textarea id="testimonio"
+                  name="testimonio"
+                  rows="4"
+                  placeholder="Si lo deseas, comparte cómo te has sentido."
+                  class="w-full box-border px-3.5 py-2.5 border border-[#d6cbd4] rounded-xl text-sm text-[#241c29] bg-white focus:outline-none focus:border-[#6d285b]"></textarea>
       </div>
-    </div>
-    <div class="topbar-right">
-      <a href="/chappie/" class="topbar-chappie">Chappie</a>
-      <a href="/perfil/" class="topbar-usuario" title="Ir a mi perfil">
-        {% if usuario_sesion %}{{ usuario_sesion.nombre }}{% else %}Yoseline Esquivias Morales{% endif %}
-      </a>
-    </div>
-  </header>
 
-  <nav class="nav-superior" aria-label="Menú principal de interfaces">
-    <a href="/" class="nav-pill">Inicio / Login</a>
-    <a href="/registro/" class="nav-pill">Registro</a>
-    <a href="/deteccion/" class="nav-pill">Detección</a>
-    <a href="/evaluacion/" class="nav-pill">Evaluación</a>
-    <a href="/canalizacion/" class="nav-pill">Canalización</a>
-    <a href="/orientacion/" class="nav-pill">Orientación</a>
-    <a href="/seguimiento/" class="nav-pill activa">Seguimiento</a>
-    <a href="/estadisticas/" class="nav-pill">Estadísticas</a>
-    <a href="/auxilio/" class="nav-pill">Ficha QR / Auxilio</a>
-  </nav>
+      <button type="submit"
+              id="btnGuardarSeguimiento"
+              class="w-full py-3 px-4 rounded-xl text-sm font-semibold bg-[#e38b52] hover:bg-[#cf763d] text-white transition cursor-pointer">
+        ✓ Guardar seguimiento
+      </button>
+    </form>
+  </section>
+</div>
+{% endblock %}
 
-  <main class="container">
-    <h1>Seguimiento al estado de la atención</h1>
-    <p style="color: var(--texto-muted); margin-top: -8px;">Sigue el estado de la atención del caso.</p>
+{% block extra_js %}
+<script>
+(function () {
+  const STORAGE_KEY = "centinela_seguimiento_estado_v1";
+  const tieneCasoPrevio = Boolean("{{ request.session.ultimo_reporte_id|default:'' }}" || "{{ request.session.eval_nivel_codigo|default:'' }}");
+  const etapaInicialPorDefecto = tieneCasoPrevio ? 2 : 1;
 
-    <div class="grid">
-      <section class="card">
-        <h2 style="margin-top: 0; font-size: 18px;">Línea de tiempo del caso</h2>
-        <div class="paso-timeline" data-paso="1"><span class="paso-num">1</span><span>Recibido</span></div>
-        <div class="paso-timeline" data-paso="2"><span class="paso-num">2</span><span>En revisión</span></div>
-        <div class="paso-timeline" data-paso="3"><span class="paso-num">3</span><span>Canalizado</span></div>
-        <div class="paso-timeline" data-paso="4"><span class="paso-num">4</span><span>En atención</span></div>
-        <div class="paso-timeline" data-paso="5"><span class="paso-num">5</span><span>Cerrado</span></div>
-        <button type="button" id="btnAvanzarEtapa" class="btn btn-secondary">Avanzar etapa</button>
-      </section>
-
-<section class="card">
-        <form id="formSeguimiento" method="post">
-          {% csrf_token %}
-          <h2 style="margin-top: 0; font-size: 18px;">Registro y testimonio del caso</h2>
-          <p style="color: var(--texto-muted); font-size: 13px; margin-top: -8px;">
-            Comparte cómo has avanzado o cómo te has sentido durante el proceso. Para ajustar tus canales de aviso, ve a tu <a href="/perfil/" style="color: var(--ciruela); font-weight: 600;">Perfil</a>.
-          </p>
-
-          <div class="field">
-            <label for="testimonio">Testimonio <span style="font-weight: 400; color: var(--texto-muted);">(Opcional)</span></label>
-            <textarea id="testimonio" name="testimonio" rows="4" placeholder="Si lo deseas, comparte cómo te has sentido."></textarea>
-          </div>
-
-          <button type="submit" id="btnGuardarSeguimiento" class="btn btn-primary">✓ Guardar seguimiento</button>
-        </form>
-      </section>
-    </div>
-  </main>
-
-  <script>
-  (function () {
-    const STORAGE_KEY = "centinela_seguimiento_estado_v1";
-
-    function clonar(obj) {
-      return JSON.parse(JSON.stringify(obj));
+  function cargarEstado() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return { etapaActual: etapaInicialPorDefecto, testimonio: "" };
+      }
+      const parsed = JSON.parse(raw);
+      const etapaNum = Number(parsed.etapaActual);
+      return {
+        etapaActual: etapaNum >= 1 && etapaNum <= 5 ? etapaNum : etapaInicialPorDefecto,
+        testimonio: typeof parsed.testimonio === "string" ? parsed.testimonio : ""
+      };
+    } catch (_) {
+      return { etapaActual: etapaInicialPorDefecto, testimonio: "" };
     }
+  }
 
-    const defaultData = {
-      etapaActual: 1,
-      testimonio: ""
-    };
+  function init() {
+    const testimonioInput = document.querySelector("#testimonio");
+    const btnGuardar = document.querySelector("#btnGuardarSeguimiento");
+    const btnAvanzar = document.querySelector("#btnAvanzarEtapa");
+    const etiquetaEtapa = document.querySelector("#etiquetaEtapaActual");
+    const etapaInput = document.querySelector("#etapa_actual_input");
+    const pasos = Array.from(document.querySelectorAll(".paso-timeline[data-paso]"));
 
-    function cargarEstado() {
+    let estado = cargarEstado();
+
+    function guardarEstado() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return clonar(defaultData);
-        const parsed = JSON.parse(raw);
-        return {
-          etapaActual: Number(parsed.etapaActual) || 1,
-          testimonio: typeof parsed.testimonio === "string" ? parsed.testimonio : ""
-        };
-      } catch (_) {
-        return clonar(defaultData);
-      }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+      } catch (_) {}
     }
 
-    function init() {
-      const testimonioInput = document.querySelector("#testimonio, textarea, input[name='testimonio']");
-      const btnGuardar = document.querySelector("#btnGuardarSeguimiento, button[type='submit'], button");
+    function obtenerNombreEtapa(num) {
+      const match = pasos.find(el => Number(el.dataset.paso) === num);
+      return match ? (match.dataset.nombre || match.textContent.trim()) : "Recibido";
+    }
 
-      let pasos = Array.from(document.querySelectorAll(".paso-timeline, .timeline-step, [data-paso]"));
-      if (!pasos.length) {
-        const candidatos = Array.from(document.querySelectorAll("li, .step, .etapa, .item-estado, div"));
-        pasos = candidatos.filter(el => {
-          const txt = (el.textContent || "").trim();
-          return /^(1|2|3|4|5)\s*(Recibido|En revisión|Canalizado|En atención|Cerrado)/i.test(txt) && txt.length < 60;
-        });
+    function pintarLineaTiempo(etapa) {
+      const etapaSegura = Math.min(5, Math.max(1, Number(etapa) || 1));
+      estado.etapaActual = etapaSegura;
+
+      if (etapaInput) {
+        etapaInput.value = String(etapaSegura);
       }
-
-      let estado = cargarEstado();
-
-      function guardarEstado() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
-        } catch (_) {}
+      if (etiquetaEtapa) {
+        etiquetaEtapa.textContent = `Etapa ${etapaSegura}: ${obtenerNombreEtapa(etapaSegura)}`;
       }
-
-      function pintarLineaTiempo(etapa) {
-        pasos.forEach((el, idx) => {
-          const num = Number(el.dataset.paso) || idx + 1;
-          el.classList.toggle("completado", num < etapa);
-          el.classList.toggle("activo", num === etapa);
-          el.classList.toggle("pendiente", num > etapa);
-
-          if (num === etapa) {
-            el.style.fontWeight = "700";
-            el.style.opacity = "1";
-          } else if (num < etapa) {
-            el.style.fontWeight = "600";
-            el.style.opacity = "0.95";
-          } else {
-            el.style.fontWeight = "400";
-            el.style.opacity = "0.65";
-          }
-        });
+      if (btnAvanzar) {
+        btnAvanzar.disabled = etapaSegura >= 5;
+        btnAvanzar.textContent = etapaSegura >= 5 ? "Caso en etapa final (Cerrado)" : "Avanzar etapa →";
+        btnAvanzar.classList.toggle("opacity-60", etapaSegura >= 5);
+        btnAvanzar.classList.toggle("cursor-not-allowed", etapaSegura >= 5);
       }
-
-      function mostrarAviso(texto) {
-        let aviso = document.getElementById("avisoGuardadoSeguimiento");
-        if (!aviso) {
-          aviso = document.createElement("div");
-          aviso.id = "avisoGuardadoSeguimiento";
-          aviso.style.cssText =
-            "margin-top:12px;padding:10px 14px;border-radius:8px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;font-size:14px;";
-          if (btnGuardar && btnGuardar.parentElement) {
-            btnGuardar.parentElement.appendChild(aviso);
-          } else {
-            document.body.appendChild(aviso);
-          }
-        }
-        aviso.textContent = texto;
-      }
-
-      if (testimonioInput) {
-        testimonioInput.value = estado.testimonio;
-        testimonioInput.addEventListener("input", () => {
-          estado.testimonio = testimonioInput.value;
-        });
-      }
-
-      pintarLineaTiempo(estado.etapaActual);
 
       pasos.forEach((el, idx) => {
-        el.style.cursor = "pointer";
-        el.addEventListener("click", () => {
-          estado.etapaActual = Number(el.dataset.paso) || idx + 1;
-          pintarLineaTiempo(estado.etapaActual);
-          guardarEstado();
-          mostrarAviso("Estado de la línea de tiempo actualizado (etapa " + estado.etapaActual + ").");
-        });
+        const num = Number(el.dataset.paso) || idx + 1;
+        el.classList.toggle("completado", num < etapaSegura);
+        el.classList.toggle("activo", num === etapaSegura);
+        el.classList.toggle("pendiente", num > etapaSegura);
+
+        if (num === etapaSegura) {
+          el.style.fontWeight = "700";
+          el.style.opacity = "1";
+        } else if (num < etapaSegura) {
+          el.style.fontWeight = "600";
+          el.style.opacity = "0.95";
+        } else {
+          el.style.fontWeight = "400";
+          el.style.opacity = "0.65";
+        }
       });
-
-      const btnAvanzar = document.getElementById("btnAvanzarEtapa");
-      if (btnAvanzar) {
-        btnAvanzar.addEventListener("click", () => {
-          estado.etapaActual = estado.etapaActual < 5 ? estado.etapaActual + 1 : 5;
-          pintarLineaTiempo(estado.etapaActual);
-          guardarEstado();
-          mostrarAviso("Se avanzó a la etapa " + estado.etapaActual + " del caso.");
-        });
-      }
-
-      if (btnGuardar) {
-        btnGuardar.addEventListener("click", (e) => {
-          if (btnGuardar.closest("form")) e.preventDefault();
-          if (testimonioInput) estado.testimonio = testimonioInput.value;
-          guardarEstado();
-          mostrarAviso("Seguimiento y testimonio guardados.");
-        });
-      }
     }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", init);
-    } else {
-      init();
+    function mostrarAviso(texto) {
+      let aviso = document.getElementById("avisoGuardadoSeguimiento");
+      if (!aviso) {
+        aviso = document.createElement("div");
+        aviso.id = "avisoGuardadoSeguimiento";
+        aviso.style.cssText =
+          "margin-top:12px;padding:10px 14px;border-radius:8px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;font-size:14px;";
+        if (btnGuardar && btnGuardar.parentElement) {
+          btnGuardar.parentElement.appendChild(aviso);
+        } else {
+          document.body.appendChild(aviso);
+        }
+      }
+      aviso.textContent = texto;
     }
-  })();
-  </script>
-</body>
-</html>
+
+    if (testimonioInput) {
+      testimonioInput.value = estado.testimonio;
+      testimonioInput.addEventListener("input", () => {
+        estado.testimonio = testimonioInput.value;
+      });
+    }
+
+    pintarLineaTiempo(estado.etapaActual);
+
+    pasos.forEach((el, idx) => {
+      el.style.cursor = "pointer";
+      el.addEventListener("click", () => {
+        const nuevaEtapa = Number(el.dataset.paso) || idx + 1;
+        pintarLineaTiempo(nuevaEtapa);
+        guardarEstado();
+        mostrarAviso(`Estado actualizado a Etapa ${nuevaEtapa}: ${obtenerNombreEtapa(nuevaEtapa)}.`);
+      });
+    });
+
+    if (btnAvanzar) {
+      btnAvanzar.addEventListener("click", () => {
+        if (estado.etapaActual < 5) {
+          const siguiente = estado.etapaActual + 1;
+          pintarLineaTiempo(siguiente);
+          guardarEstado();
+          mostrarAviso(`Se avanzó a Etapa ${siguiente}: ${obtenerNombreEtapa(siguiente)}.`);
+        }
+      });
+    }
+
+    if (btnGuardar) {
+      btnGuardar.addEventListener("click", (e) => {
+        if (btnGuardar.closest("form")) e.preventDefault();
+        if (testimonioInput) estado.testimonio = testimonioInput.value;
+        guardarEstado();
+        mostrarAviso(`Seguimiento guardado en Etapa ${estado.etapaActual}: ${obtenerNombreEtapa(estado.etapaActual)}.`);
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+{% endblock %}

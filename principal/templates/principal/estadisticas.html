@@ -1,514 +1,733 @@
-{% extends 'principal/base.html' %}
+import json
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
+from urllib.parse import quote
+from django.contrib import messages
+from django.http import JsonResponse
+from django.shortcuts import redirect, render
+from .notificaciones import encolar_y_enviar_correo, notificar_por_motivo
 
-{% block title %}Estadísticas y Monitoreo - Centinela Digital{% endblock %}
+PHP_BASE_URL = "http://localhost:8012/centinela_digital"
 
-{% block content %}
-<div class="w-full max-w-6xl mx-auto py-4 px-2 sm:px-4">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Menú Lateral de Monitoreo -->
-        <aside class="lg:col-span-3 bg-white p-5 rounded-2xl border border-[#ece6f2] shadow-xs space-y-4">
-            <!-- Buscador -->
-            <div class="relative">
-                <svg class="w-4 h-4 text-[#7c7282] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <input type="text" id="buscador-zona" onkeyup="filtrarZona()"
-                       placeholder="Buscar municipio..."
-                       class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#e2dce8] bg-[#faf8fc] text-xs text-[#241c29] placeholder-[#9c92a3] focus:outline-none focus:ring-2 focus:ring-[#a675f5]">
-            </div>
+def _llamar_php(endpoint: str, payload: dict) -> dict:
+    """Enviar datos por POST a un script PHP y devuelve su respuesta JSON."""
+    data = urllib.parse.urlencode(payload).encode("utf-8")
+    req = urllib.request.Request(
+        f"{PHP_BASE_URL}/{endpoint}",
+        data=data,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            cuerpo = resp.read().decode("utf-8")
+            return json.loads(cuerpo) if cuerpo else {"ok": True}
+    except urllib.error.URLError as exc:
+        return {"ok": False, "mensaje": f"No se pudo conectar con PHP: {exc.reason}"}
+    except Exception as exc:
+        return {"ok": False, "mensaje": f"Error al procesar la respuesta de PHP: {exc}"}
 
-            <!-- Navegación del panel -->
-            <nav class="space-y-1.5 text-xs font-semibold">
-                <button type="button" onclick="cambiarTabPanel(this, 'panel-estadisticas')"
-                        class="tab-panel w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#6b2158] text-white transition cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <line x1="18" y1="20" x2="18" y2="10"></line>
-                        <line x1="12" y1="20" x2="12" y2="4"></line>
-                        <line x1="6" y1="20" x2="6" y2="14"></line>
-                    </svg>
-                    <span>ESTADÍSTICAS</span>
-                </button>
 
-                <button type="button" onclick="cambiarTabPanel(this, 'panel-indicadores')"
-                        class="tab-panel w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-[#4a4052] hover:bg-[#f6f2fa] transition cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-                        <line x1="9" y1="12" x2="15" y2="12"></line>
-                        <line x1="9" y1="16" x2="15" y2="16"></line>
-                    </svg>
-                    <span>INDICADORES</span>
-                </button>
+def _obtener_correo_actual(request) -> str:
+    perfil = request.session.get("perfil_usuario", {})
+    return (
+        request.session.get("usuario_correo")
+        or perfil.get("correo")
+        or ""
+    ).strip()
 
-                <button type="button" onclick="cambiarTabPanel(this, 'panel-mapa')"
-                        class="tab-panel w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-[#4a4052] hover:bg-[#f6f2fa] transition cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
-                        <line x1="8" y1="2" x2="8" y2="18"></line>
-                        <line x1="16" y1="6" x2="16" y2="22"></line>
-                    </svg>
-                    <span>MAPA DE CALOR</span>
-                </button>
 
-                <button type="button" onclick="cambiarTabPanel(this, 'panel-prevencion')"
-                        class="tab-panel w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-[#4a4052] hover:bg-[#f6f2fa] transition cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                    </svg>
-                    <span>PREVENCIÓN</span>
-                </button>
-            </nav>
+def _obtener_nombre_actual(request) -> str:
+    perfil = request.session.get("perfil_usuario", {})
+    nombre_perfil = f"{perfil.get('nombre', '')} {perfil.get('apellido', '')}".strip()
+    return (
+        request.session.get("usuario_nombre")
+        or nombre_perfil
+        or "Usuario Centinela"
+    ).strip()
 
-            <!-- Filtro rápido por tipo de violencia -->
-            <div class="pt-3 border-t border-[#f1ecf6]">
-                <label for="filtro-violencia" class="block text-[11px] font-bold text-[#655b6b] uppercase mb-2">
-                    Tipo de violencia
-                </label>
-                <select id="filtro-violencia" onchange="actualizarGraficas()"
-                        class="w-full px-3 py-2 rounded-xl border border-[#e2dce8] bg-white text-xs text-[#241c29] focus:outline-none focus:ring-2 focus:ring-[#a675f5]">
-                    <option value="todos">Todos los tipos</option>
-                    <option value="familiar">Violencia familiar</option>
-                    <option value="comunitaria">Violencia comunitaria</option>
-                    <option value="escolar">Acoso escolar</option>
-                    <option value="digital">Violencia digital</option>
-                </select>
-            </div>
-        </aside>
 
-        <!-- Contenido Principal del Panel -->
-        <div class="lg:col-span-9 space-y-5">
-
-            <!-- VISTA 1: ESTADÍSTICAS (Mockup principal) -->
-            <div id="panel-estadisticas" class="seccion-panel space-y-5">
-                <!-- Tarjeta Superior: Evolución de reportes -->
-                <div class="bg-white p-6 rounded-2xl border border-[#ece6f2] shadow-xs">
-                    <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-                        <div>
-                            <h3 class="text-lg font-bold text-[#241c29]">Evolución de reportes</h3>
-                            <p class="text-xs text-[#655b6b]">Tendencia mensual de casos detectados y canalizados</p>
-                        </div>
-                        <span id="badge-tendencia" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#f7f2fa] text-[#6b2158]">
-                            Ene – Abr 2026
-                        </span>
-                    </div>
-
-                    <div class="relative h-56 w-full">
-                        <canvas id="graficaEvolucion"></canvas>
-                    </div>
-                </div>
-
-                <!-- Fila Inferior: Reportes por zona + Nivel de riesgo -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-                    <!-- Tarjeta 2: Reportes por zona / municipio -->
-                    <div class="bg-white p-6 rounded-2xl border border-[#ece6f2] shadow-xs flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-3">
-                                <h4 class="font-bold text-base text-[#241c29]">Reportes por zona</h4>
-                                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#fff4eb] text-[#d67b40]">
-                                    Oriente EdoMéx
-                                </span>
-                            </div>
-
-                            <div class="relative h-56 w-full">
-                                <canvas id="graficaZonas"></canvas>
-                            </div>
-                        </div>
-
-                        <div id="detalle-zona" class="mt-3 pt-3 border-t border-[#f1ecf6] text-xs text-[#655b6b]">
-                            Haz clic sobre una barra (<strong class="text-[#241c29]">Chimalhuacán, Neza, Ecatepec, Los Reyes, Texcoco</strong>) para ver su detalle.
-                        </div>
-                    </div>
-
-                    <!-- Tarjeta 3: Nivel de riesgo -->
-                    <div class="bg-white p-6 rounded-2xl border border-[#ece6f2] shadow-xs flex flex-col justify-between">
-                        <div>
-                            <h4 class="font-bold text-base text-[#241c29] mb-3">Nivel de riesgo</h4>
-
-                            <div class="flex flex-col sm:flex-row items-center gap-4">
-                                <div class="relative h-48 w-48 shrink-0">
-                                    <canvas id="graficaRiesgo"></canvas>
-                                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                                        <span class="text-lg font-extrabold text-[#241c29]">100%</span>
-                                    </div>
-                                </div>
-
-                                <ul class="space-y-2.5 text-xs text-[#4a4052] w-full">
-                                    <li class="flex items-center justify-between">
-                                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#2a9d8f]"></span> Bajo</span>
-                                        <strong id="pct-bajo">12%</strong>
-                                    </li>
-                                    <li class="flex items-center justify-between">
-                                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#e9c46a]"></span> Medio</span>
-                                        <strong id="pct-medio">20%</strong>
-                                    </li>
-                                    <li class="flex items-center justify-between">
-                                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#d9383a]"></span> Alto</span>
-                                        <strong id="pct-alto">48%</strong>
-                                    </li>
-                                    <li class="flex items-center justify-between">
-                                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#6b2158]"></span> Muy alto</span>
-                                        <strong id="pct-muy-alto">20%</strong>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <div class="mt-3 pt-3 border-t border-[#f1ecf6] flex items-center justify-between gap-2">
-                            <span class="text-[11px] text-[#7c7282]">¿Quieres conocer tu nivel?</span>
-                            <a href="{% url 'evaluacion' %}" class="text-xs font-bold text-[#6b2158] hover:underline">
-                                Hacer evaluación →
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-            <!-- VISTA 2: INDICADORES -->
-            <div id="panel-indicadores" class="seccion-panel hidden bg-white p-6 rounded-2xl border border-[#ece6f2] shadow-xs space-y-4">
-                <h3 class="text-lg font-bold text-[#241c29]">Indicadores por tipo de violencia</h3>
-                <p class="text-xs text-[#655b6b]">Distribución porcentual de las principales manifestaciones reportadas en la región.</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                    <div class="p-4 rounded-xl bg-[#faf7fc] border border-[#ece2f5]">
-                        <div class="flex justify-between text-xs font-bold text-[#241c29] mb-1">
-                            <span>Violencia psicológica y familiar</span>
-                            <span class="text-[#6b2158]">42%</span>
-                        </div>
-                        <p class="text-xs text-[#655b6b]">Predomina en entornos domésticos; incluye control emocional, aislamiento y desvalorización.</p>
-                    </div>
-                    <div class="p-4 rounded-xl bg-[#fffaf4] border border-[#f5e3d3]">
-                        <div class="flex justify-between text-xs font-bold text-[#241c29] mb-1">
-                            <span>Violencia comunitaria</span>
-                            <span class="text-[#d67b40]">28%</span>
-                        </div>
-                        <p class="text-xs text-[#655b6b]">Incidentes en vía pública, transporte y zonas con baja iluminación nocturna.</p>
-                    </div>
-                    <div class="p-4 rounded-xl bg-[#faf7fc] border border-[#ece2f5]">
-                        <div class="flex justify-between text-xs font-bold text-[#241c29] mb-1">
-                            <span>Acoso escolar</span>
-                            <span class="text-[#6b2158]">18%</span>
-                        </div>
-                        <p class="text-xs text-[#655b6b]">Reportes en planteles de nivel medio superior; canalizados a orientación educativa.</p>
-                    </div>
-                    <div class="p-4 rounded-xl bg-[#fffaf4] border border-[#f5e3d3]">
-                        <div class="flex justify-between text-xs font-bold text-[#241c29] mb-1">
-                            <span>Violencia digital</span>
-                            <span class="text-[#d67b40]">12%</span>
-                        </div>
-                        <p class="text-xs text-[#655b6b]">Hostigamiento en redes sociales, suplantación y difusión no consentida de contenido.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- VISTA 3: MAPA DE CALOR -->
-            <div id="panel-mapa" class="seccion-panel hidden bg-white p-6 rounded-2xl border border-[#ece6f2] shadow-xs space-y-4">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    <div>
-                        <h3 class="text-lg font-bold text-[#241c29]">Mapa de calor — Oriente del Estado de México</h3>
-                        <p class="text-xs text-[#655b6b]">Intensidad preventiva por municipio (sin exponer ubicaciones personales).</p>
-                    </div>
-                    <div class="flex items-center gap-3 text-[11px] font-semibold">
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#d9383a]"></span> Alta</span>
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#e38b52]"></span> Media</span>
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#2a9d8f]"></span> Baja</span>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
-                    <div class="p-4 rounded-xl border border-red-200 bg-red-50/60">
-                        <span class="text-[11px] font-bold text-red-700 uppercase">Intensidad Alta</span>
-                        <h4 class="font-bold text-sm text-[#241c29] mt-1">Chimalhuacán</h4>
-                        <p class="text-xs text-[#655b6b] mt-1">98 reportes · Prioridad de atención comunitaria y familiar.</p>
-                    </div>
-                    <div class="p-4 rounded-xl border border-red-200 bg-red-50/60">
-                        <span class="text-[11px] font-bold text-red-700 uppercase">Intensidad Alta</span>
-                        <h4 class="font-bold text-sm text-[#241c29] mt-1">Nezahualcóyotl</h4>
-                        <p class="text-xs text-[#655b6b] mt-1">87 reportes · Mayor incidencia en violencia familiar y digital.</p>
-                    </div>
-                    <div class="p-4 rounded-xl border border-orange-200 bg-orange-50/60">
-                        <span class="text-[11px] font-bold text-orange-700 uppercase">Intensidad Media</span>
-                        <h4 class="font-bold text-sm text-[#241c29] mt-1">Ecatepec</h4>
-                        <p class="text-xs text-[#655b6b] mt-1">76 reportes · Enfoque en entornos escolares y transporte.</p>
-                    </div>
-                    <div class="p-4 rounded-xl border border-orange-200 bg-orange-50/60">
-                        <span class="text-[11px] font-bold text-orange-700 uppercase">Intensidad Media</span>
-                        <h4 class="font-bold text-sm text-[#241c29] mt-1">Los Reyes La Paz</h4>
-                        <p class="text-xs text-[#655b6b] mt-1">64 reportes · Canalización oportuna a centros de apoyo.</p>
-                    </div>
-                    <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/60">
-                        <span class="text-[11px] font-bold text-emerald-700 uppercase">Intensidad Controlada</span>
-                        <h4 class="font-bold text-sm text-[#241c29] mt-1">Texcoco</h4>
-                        <p class="text-xs text-[#655b6b] mt-1">52 reportes · Campañas activas de prevención juvenil.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- VISTA 4: PREVENCIÓN -->
-            <div id="panel-prevencion" class="seccion-panel hidden bg-white p-6 rounded-2xl border border-[#ece6f2] shadow-xs space-y-4">
-                <h3 class="text-lg font-bold text-[#241c29]">Acciones de prevención y apoyo</h3>
-                <p class="text-xs text-[#655b6b]">Recursos prácticos para actuar a tiempo ante cualquier señal de violencia.</p>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
-                    <a href="{% url 'evaluacion' %}" class="p-4 rounded-xl bg-[#f8f3fc] border border-[#ece2f5] hover:border-[#6b2158] transition">
-                        <h4 class="font-bold text-sm text-[#241c29]">1. Detecta señales</h4>
-                        <p class="text-xs text-[#655b6b] mt-1">Realiza el test rápido del violentómetro para identificar tu nivel de riesgo.</p>
-                    </a>
-                    <a href="{% url 'orientacion' %}" class="p-4 rounded-xl bg-[#f8f3fc] border border-[#ece2f5] hover:border-[#6b2158] transition">
-                        <h4 class="font-bold text-sm text-[#241c29]">2. Recibe orientación</h4>
-                        <p class="text-xs text-[#655b6b] mt-1">Consulta recomendaciones personalizadas y arma tu plan de seguridad.</p>
-                    </a>
-                    <a href="{% url 'canalizacion' %}" class="p-4 rounded-xl bg-[#f8f3fc] border border-[#ece2f5] hover:border-[#6b2158] transition">
-                        <h4 class="font-bold text-sm text-[#241c29]">3. Canalización segura</h4>
-                        <p class="text-xs text-[#655b6b] mt-1">Conecta con especialistas e instituciones cercanas en tu municipio.</p>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Pie de transparencia -->
-            <p class="text-right text-[11px] font-semibold text-[#7c7282] tracking-wide uppercase">
-                DATOS ILUSTRATIVOS — NO SON CIFRAS OFICIALES
-            </p>
-
-        </div>
-    </div>
-    <!-- Fuentes de consulta y metodología -->
-    <div class="bg-white p-6 rounded-2xl border border-[#ece6f2] shadow-xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-                <h4 class="text-base font-bold text-[#241c29]">Fuentes de consulta y metodología</h4>
-                <p class="text-xs text-[#655b6b]">
-                    Marco estadístico de referencia para el Estado de México y enfoque preventivo del tablero.
-                </p>
-            </div>
-            <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#f7f2fa] text-[#6b2158]">
-                Transparencia de datos
-            </span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            <div class="p-4 rounded-xl bg-[#faf7fc] border border-[#ece2f5] space-y-1.5">
-                <p class="font-bold text-[#241c29]">INEGI — ENVIPE</p>
-                <p class="text-[#655b6b] leading-relaxed">
-                    Mide victimización, percepción de inseguridad y cifra oculta en hogares y espacios públicos/transporte del Estado de México.
-                </p>
-            </div>
-
-            <div class="p-4 rounded-xl bg-[#fffaf4] border border-[#f5e3d3] space-y-1.5">
-                <p class="font-bold text-[#241c29]">SESNSP</p>
-                <p class="text-[#655b6b] leading-relaxed">
-                    Concentra la incidencia delictiva registrada formalmente en carpetas de investigación a nivel estatal y municipal.
-                </p>
-            </div>
-
-            <div class="p-4 rounded-xl bg-[#faf7fc] border border-[#ece2f5] space-y-1.5">
-                <p class="font-bold text-[#241c29]">INEGI — ENDIREH</p>
-                <p class="text-[#655b6b] leading-relaxed">
-                    Aporta indicadores de prevalencia de violencia por tipo (psicológica, física, sexual, económica) y ámbito (familiar, escolar, comunitario).
-                </p>
-            </div>
-        </div>
-
-        <p class="text-xs text-[#655b6b] bg-[#fffaf0] border border-[#f7e7c6] rounded-xl px-4 py-3 leading-relaxed">
-            <strong class="text-[#241c29]">Nota metodológica:</strong> Los valores numéricos mostrados en las gráficas de esta vista son ilustrativos para fines de demostración de interfaz y simulación de monitoreo en el Oriente del Estado de México; no sustituyen registros oficiales ni constituyen diagnósticos individuales.
-        </p>
-    </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-const datasetsViolencia = {
-    todos: {
-        evolucion: [482, 320, 240, 180],
-        zonas: [
-            { zona: 'Chimalhuacán', reportes: 98, principal: 'Violencia comunitaria y familiar' },
-            { zona: 'Neza', reportes: 87, principal: 'Violencia familiar y digital' },
-            { zona: 'Ecatepec', reportes: 76, principal: 'Violencia comunitaria y escolar' },
-            { zona: 'Los Reyes', reportes: 64, principal: 'Acoso y violencia familiar' },
-            { zona: 'Texcoco', reportes: 52, principal: 'Violencia escolar y digital' }
-        ],
-        riesgo: [12, 20, 48, 20]
-    },
-    familiar: {
-        evolucion: [210, 155, 120, 92],
-        zonas: [
-            { zona: 'Chimalhuacán', reportes: 44, principal: 'Violencia psicológica y patrimonial' },
-            { zona: 'Neza', reportes: 39, principal: 'Violencia psicológica en el hogar' },
-            { zona: 'Ecatepec', reportes: 33, principal: 'Conflictos familiares recurrentes' },
-            { zona: 'Los Reyes', reportes: 28, principal: 'Violencia emocional y económica' },
-            { zona: 'Texcoco', reportes: 21, principal: 'Violencia psicológica' }
-        ],
-        riesgo: [10, 22, 46, 22]
-    },
-    comunitaria: {
-        evolucion: [140, 95, 68, 48],
-        zonas: [
-            { zona: 'Chimalhuacán', reportes: 31, principal: 'Incidentes en vía pública' },
-            { zona: 'Neza', reportes: 24, principal: 'Inseguridad en traslados nocturnos' },
-            { zona: 'Ecatepec', reportes: 26, principal: 'Riesgo en transporte público' },
-            { zona: 'Los Reyes', reportes: 19, principal: 'Zonas de baja iluminación' },
-            { zona: 'Texcoco', reportes: 14, principal: 'Conflictos vecinales' }
-        ],
-        riesgo: [14, 18, 50, 18]
-    },
-    escolar: {
-        evolucion: [82, 45, 34, 26],
-        zonas: [
-            { zona: 'Chimalhuacán', reportes: 14, principal: 'Acoso entre pares' },
-            { zona: 'Neza', reportes: 15, principal: 'Exclusión y hostigamiento escolar' },
-            { zona: 'Ecatepec', reportes: 11, principal: 'Acoso en nivel medio superior' },
-            { zona: 'Los Reyes', reportes: 10, principal: 'Agresión verbal en planteles' },
-            { zona: 'Texcoco', reportes: 11, principal: 'Ciberacoso escolar' }
-        ],
-        riesgo: [18, 30, 38, 14]
-    },
-    digital: {
-        evolucion: [50, 25, 18, 14],
-        zonas: [
-            { zona: 'Chimalhuacán', reportes: 9, principal: 'Hostigamiento en mensajería' },
-            { zona: 'Neza', reportes: 9, principal: 'Suplantación de identidad' },
-            { zona: 'Ecatepec', reportes: 6, principal: 'Acoso en redes sociales' },
-            { zona: 'Los Reyes', reportes: 7, principal: 'Extorsión y amenazas digitales' },
-            { zona: 'Texcoco', reportes: 6, principal: 'Difusión sin consentimiento' }
-        ],
-        riesgo: [15, 25, 42, 18]
+def _usuario_en_sesion(request) -> dict | None:
+    if not request.session.get("sesion_activa"):
+        return None
+    correo = _obtener_correo_actual(request)
+    if not correo and not request.session.get("usuario_id") and not request.session.get("usuario_nombre"):
+        return None
+    return {
+        "nombre": _obtener_nombre_actual(request),
+        "correo": correo,
+        "rol": (request.session.get("usuario_rol") or "usuario").lower(),
     }
-};
 
-let chartEvolucion, chartZonas, chartRiesgo;
 
-function inicializarGraficas() {
-    const base = datasetsViolencia.todos;
+def login_view(request):
+    if request.method == "POST":
+        correo = request.POST.get("correo", request.POST.get("email", "")).strip().lower()
+        password = request.POST.get("password", "")
 
-    // 1. Evolución de reportes
-    chartEvolucion = new Chart(document.getElementById('graficaEvolucion').getContext('2d'), {
-        type: 'line',
-        data: {
-            labels: ['Ene', 'Feb', 'Mar', 'Abr'],
-            datasets: [{
-                label: 'Reportes',
-                data: base.evolucion,
-                borderColor: '#6b2158',
-                backgroundColor: 'rgba(107, 33, 88, 0.10)',
-                pointBackgroundColor: '#e38b52',
-                pointBorderColor: '#6b2158',
-                pointRadius: 5,
-                tension: 0.25,
-                fill: true
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-                y: { beginAtZero: true, grid: { color: '#f1eef5' }, ticks: { color: '#655b6b', font: { size: 11 } } },
-                x: { grid: { display: false }, ticks: { color: '#241c29', font: { size: 12, weight: '600' } } }
+        if not correo or not password:
+            messages.error(request, "Ingresa tu correo electrónico y tu contraseña.")
+            return render(request, "principal/login.html", {"usuario_sesion": _usuario_en_sesion(request)})
+
+        try:
+            resultado = _llamar_php(
+                "login_usuario.php",
+                {"correo": correo, "password": password},
+            )
+        except Exception as exc:
+            print(f"[Centinela Digital] Error al consultar login_usuario.php: {exc}")
+            messages.error(
+                request,
+                "El servicio de autenticación en PHP tardó demasiado o no respondió. Revisa XAMPP en el puerto 8012.",
+            )
+            return render(request, "principal/login.html", {"usuario_sesion": _usuario_en_sesion(request)})
+
+        if not isinstance(resultado, dict):
+            resultado = {}
+
+        if resultado.get("ok") and isinstance(resultado.get("usuario"), dict):
+            u = resultado["usuario"]
+            request.session["sesion_activa"] = True
+            request.session["usuario_id"] = u.get("id")
+            request.session["usuario_nombre"] = u.get("nombre", "Usuario Centinela")
+            request.session["usuario_correo"] = (u.get("correo") or correo).strip().lower()
+            request.session["usuario_rol"] = (u.get("rol") or "usuario").strip().lower()
+            request.session["perfil_usuario"] = {
+                "nombre": u.get("nombre", "Usuario Centinela"),
+                "apellido": "",
+                "correo": (u.get("correo") or correo).strip().lower(),
             }
-        }
-    });
+            messages.success(request, resultado.get("mensaje", "Sesión iniciada."))
+            if request.session["usuario_rol"] == "admin":
+                return redirect("estadisticas")
+            return redirect("deteccion")
 
-    // 2. Reportes por zona
-    chartZonas = new Chart(document.getElementById('graficaZonas').getContext('2d'), {
-        type: 'bar',
-        data: {
-            labels: base.zonas.map(z => z.zona),
-            datasets: [{
-                label: 'Reportes',
-                data: base.zonas.map(z => z.reportes),
-                backgroundColor: ['#6b2158', '#8b3d75', '#a675f5', '#e38b52', '#d67b40'],
-                borderRadius: 8,
-                maxBarThickness: 36
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-                y: { beginAtZero: true, grid: { color: '#f1eef5' }, ticks: { color: '#655b6b', font: { size: 11 } } },
-                x: { grid: { display: false }, ticks: { color: '#241c29', font: { size: 11, weight: '600' } } }
+        messages.error(request, resultado.get("mensaje", "Correo o contraseña incorrectos."))
+        return render(request, "principal/login.html", {"usuario_sesion": _usuario_en_sesion(request)})
+
+    return render(request, "principal/login.html", {"usuario_sesion": _usuario_en_sesion(request)})
+
+
+def cerrar_sesion_view(request):
+    request.session.flush()
+    messages.info(request, "Has cerrado sesión correctamente.")
+    return redirect("login")
+
+
+def recuperar_password_view(request):
+    if request.method == "POST":
+        correo = request.POST.get("correo_recuperacion", "").strip()
+        nueva_password = request.POST.get("nueva_password", "")
+        confirmar_password = request.POST.get("confirmar_password", "")
+
+        if not correo or not nueva_password or not confirmar_password:
+            messages.error(request, "Completa el correo, la nueva contraseña y su confirmación.")
+            return redirect("login")
+
+        if len(nueva_password) < 6:
+            messages.error(request, "La nueva contraseña debe tener al menos 6 caracteres.")
+            return redirect("login")
+
+        if nueva_password != confirmar_password:
+            messages.error(request, "La nueva contraseña y la confirmación no coinciden.")
+            return redirect("login")
+
+        resultado = _llamar_php(
+            "restablecer_password.php",
+            {
+                "correo": correo,
+                "nueva_password": nueva_password,
             },
-            onClick: (_, elements) => {
-                if (elements.length > 0) {
-                    const tipo = document.getElementById('filtro-violencia').value;
-                    const z = datasetsViolencia[tipo].zonas[elements[0].index];
-                    document.getElementById('detalle-zona').innerHTML = `
-                        <strong class="text-[#241c29]">${z.zona}:</strong> ${z.reportes} reportes ·
-                        <span class="text-[#6b2158] font-semibold">Mayor incidencia:</span> ${z.principal}.
-                    `;
-                }
+        )
+
+        envio_correo = notificar_por_motivo(
+            destinatario=correo,
+            motivo="recuperacion_password",
+            nombre_usuario="Usuario Centinela",
+            nivel_riesgo="No aplica",
+            detalle_extra="Solicitud de restablecimiento de contraseña desde Centinela Digital.",
+        )
+
+        if resultado.get("ok"):
+            request.session["perfil_password_hash"] = nueva_password
+            messages.success(
+                request,
+                resultado.get("mensaje", "Contraseña actualizada correctamente. Ya puedes iniciar sesión."),
+            )
+        elif envio_correo.get("ok"):
+            messages.info(
+                request,
+                f"Se envió el correo de recuperación a {correo}. (Nota: {resultado.get('mensaje', 'revisa el endpoint restablecer_password.php para guardar en BD')})",
+            )
+        else:
+            messages.error(
+                request,
+                resultado.get("mensaje", "No se pudo completar la recuperación ni enviar el correo."),
+            )
+
+        return redirect("login")
+
+    return redirect("login")
+
+
+def registro_view(request):
+    if request.method == "POST":
+        nombre = request.POST.get("nombre", "").strip() or request.POST.get("nombre_completo", "").strip()
+        apellido = request.POST.get("apellido", "").strip()
+        correo = request.POST.get("correo", "").strip()
+        password = request.POST.get("password", "")
+        confirmar_password = (
+            request.POST.get("confirmar_password", "")
+            or request.POST.get("confirm_password", "")
+        )
+
+        payload = {
+            "nombre": nombre,
+            "apellido": apellido,
+            "correo": correo,
+            "password": password,
+            "confirmar_password": confirmar_password,
+            "motivo": "registro",
+        }
+
+        resultado = _llamar_php("registrar_usuario.php", payload)
+
+        if resultado.get("ok"):
+            nombre_completo = f"{nombre} {apellido}".strip() or "Usuario Centinela"
+            request.session["usuario_nombre"] = nombre_completo
+            request.session["usuario_correo"] = correo
+            request.session.setdefault("usuario_rol", "usuario")
+            request.session["perfil_usuario"] = {
+                **request.session.get("perfil_usuario", {}),
+                "nombre": nombre,
+                "apellido": apellido,
+                "correo": correo,
             }
-        }
-    });
+            messages.success(
+                request,
+                resultado.get("mensaje", "Cuenta creada y correo enviado con el aviso de Centinela Digital."),
+            )
+            return redirect("login")
 
-    // 3. Nivel de riesgo
-    chartRiesgo = new Chart(document.getElementById('graficaRiesgo').getContext('2d'), {
-        type: 'doughnut',
-        data: {
-            labels: ['Bajo', 'Medio', 'Alto', 'Muy alto'],
-            datasets: [{
-                data: base.riesgo,
-                backgroundColor: ['#2a9d8f', '#e9c46a', '#d9383a', '#6b2158'],
-                borderWidth: 2,
-                borderColor: '#ffffff'
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '62%',
-            plugins: { legend: { display: false } }
-        }
-    });
-}
+        messages.error(request, resultado.get("mensaje", "No se pudo registrar."))
 
-function actualizarGraficas() {
-    const tipo = document.getElementById('filtro-violencia').value;
-    const seleccionado = datasetsViolencia[tipo];
+    return render(request, "principal/registro.html", {"usuario_sesion": _usuario_en_sesion(request)})
 
-    chartEvolucion.data.datasets[0].data = seleccionado.evolucion;
-    chartEvolucion.update();
 
-    chartZonas.data.labels = seleccionado.zonas.map(z => z.zona);
-    chartZonas.data.datasets[0].data = seleccionado.zonas.map(z => z.reportes);
-    chartZonas.update();
+def evaluacion_view(request):
+    if request.method == "POST":
+        ambito = request.POST.get("ambito", "Entorno cercano").strip()
+        senales = request.POST.getlist("senales")
+        frecuencia = request.POST.get("frecuencia", "Ocasional").strip()
+        riesgo_inmediato = request.POST.get("riesgo_inmediato", "no").strip().lower()
+        descripcion_libre = request.POST.get("descripcion_libre", "").strip()
+        es_anonimo = "1" if "es_anonimo" in request.POST else "0"
 
-    chartRiesgo.data.datasets[0].data = seleccionado.riesgo;
-    chartRiesgo.update();
+        if not senales and ("p1" in request.POST or "p2" in request.POST):
+            p1 = int(request.POST.get("p1", 0) or 0)
+            p2 = int(request.POST.get("p2", 0) or 0)
+            puntaje = p1 + p2
+        else:
+            puntaje = len(senales)
+            if "frecuente" in frecuencia.lower() or "escalando" in frecuencia.lower():
+                puntaje += 2
+            if riesgo_inmediato in ("si", "sí", "1", "true"):
+                puntaje += 3
 
-    document.getElementById('pct-bajo').textContent = seleccionado.riesgo[0] + '%';
-    document.getElementById('pct-medio').textContent = seleccionado.riesgo[1] + '%';
-    document.getElementById('pct-alto').textContent = seleccionado.riesgo[2] + '%';
-    document.getElementById('pct-muy-alto').textContent = seleccionado.riesgo[3] + '%';
-}
+        request.session["puntaje_riesgo"] = puntaje
 
-function filtrarZona() {
-    const texto = document.getElementById('buscador-zona').value.toLowerCase().trim();
-    const tipo = document.getElementById('filtro-violencia').value;
-    const encontrada = datasetsViolencia[tipo].zonas.find(z => z.zona.toLowerCase().includes(texto));
+        if puntaje == 0 and riesgo_inmediato not in ("si", "sí", "1", "true"):
+            nivel_codigo = "BAJO"
+        elif puntaje <= 2 and riesgo_inmediato not in ("si", "sí", "1", "true"):
+            nivel_codigo = "MEDIO"
+        else:
+            nivel_codigo = "ALTO"
 
-    if (texto && encontrada) {
-        document.getElementById('detalle-zona').innerHTML = `
-            <strong class="text-[#241c29]">${encontrada.zona}:</strong> ${encontrada.reportes} reportes ·
-            <span class="text-[#6b2158] font-semibold">Mayor incidencia:</span> ${encontrada.principal}.
-        `;
+        senales_finales = senales if senales else [
+            "Manipulación emocional",
+            "Desvalorización o críticas constantes",
+            "Aislamiento de personas importantes",
+        ]
+
+        correo_actual = _obtener_correo_actual(request)
+        nombre_actual = _obtener_nombre_actual(request)
+
+        request.session["eval_ambito"] = ambito
+        request.session["eval_senales"] = senales_finales
+        request.session["eval_frecuencia"] = frecuencia
+        request.session["eval_relato"] = descripcion_libre
+        request.session["eval_nivel_codigo"] = nivel_codigo
+
+        res_reporte = _llamar_php(
+            "guardar_reporte.php",
+            {
+                "usuario_correo": "" if es_anonimo == "1" else correo_actual,
+                "nombre_usuario": "Anónimo" if es_anonimo == "1" else nombre_actual,
+                "es_anonimo": es_anonimo,
+                "ambito": ambito,
+                "tipos_violencia": ", ".join(senales_finales),
+                "frecuencia": frecuencia,
+                "nivel_urgencia": nivel_codigo,
+                "descripcion_libre": descripcion_libre,
+            },
+        )
+        if res_reporte.get("ok") and res_reporte.get("reporte_id"):
+            request.session["ultimo_reporte_id"] = res_reporte.get("reporte_id")
+
+        if correo_actual and es_anonimo == "0":
+            motivo = "alerta_urgente" if nivel_codigo == "ALTO" else "evaluacion_riesgo"
+            detalle = (
+                f"Ámbito: {ambito}. Señales: {', '.join(senales_finales)}. "
+                f"Frecuencia: {frecuencia}. Puntaje: {puntaje}. "
+                f"Relato: {descripcion_libre or 'Sin relato adicional'}. "
+                f"Resultado orientativo, no diagnóstico."
+            )
+            try:
+                res_correo = notificar_por_motivo(
+                    destinatario=correo_actual,
+                    motivo=motivo,
+                    nombre_usuario=nombre_actual,
+                    nivel_riesgo=nivel_codigo,
+                    detalle_extra=detalle,
+                )
+                if res_correo.get("ok"):
+                    messages.info(request, "Se envió un aviso a tu correo con el resultado de tu evaluación.")
+            except Exception as exc:
+                print(f"[Centinela Digital] Error al enviar notificación de evaluación: {exc}")
+
+        return redirect("orientacion")
+
+    return render(
+        request,
+        "principal/evaluacion.html",
+        {"usuario_sesion": _usuario_en_sesion(request)},
+    )
+
+
+def orientacion_view(request):
+    puntaje = request.session.get("puntaje_riesgo", 2)
+    nivel_codigo = request.session.get("eval_nivel_codigo")
+
+    if not nivel_codigo:
+        if puntaje == 0:
+            nivel_codigo = "BAJO"
+        elif puntaje <= 2:
+            nivel_codigo = "MEDIO"
+        else:
+            nivel_codigo = "ALTO"
+
+    mapa_titulos = {
+        "BAJO": "Riesgo Bajo",
+        "MEDIO": "Riesgo Medio",
+        "ALTO": "Riesgo Alto",
     }
-}
+    nivel_riesgo = mapa_titulos.get(nivel_codigo, "Riesgo Medio")
 
-function cambiarTabPanel(boton, idPanel) {
-    document.querySelectorAll('.tab-panel').forEach(btn => {
-        btn.classList.remove('bg-[#6b2158]', 'text-white');
-        btn.classList.add('text-[#4a4052]', 'hover:bg-[#f6f2fa]');
-    });
-    boton.classList.remove('text-[#4a4052]', 'hover:bg-[#f6f2fa]');
-    boton.classList.add('bg-[#6b2158]', 'text-white');
+    ambito = request.session.get("eval_ambito", "Entorno cercano")
+    senales = request.session.get("eval_senales") or [
+        "Manipulación emocional",
+        "Desvalorización o críticas constantes",
+        "Aislamiento de personas importantes",
+    ]
+    relato = request.session.get("eval_relato", "")
+    reporte_id = request.session.get("ultimo_reporte_id")
 
-    document.querySelectorAll('.seccion-panel').forEach(sec => sec.classList.add('hidden'));
-    document.getElementById(idPanel)?.classList.remove('hidden');
-}
+    mensaje_plan = quote(
+        f"Hola Chappie, quiero crear mi plan de seguridad. Mi resultado es {nivel_riesgo} en el ámbito {ambito}."
+    )
+    url_chappie_plan = f"/chappie/?mensaje={mensaje_plan}&modo=plan_seguridad"
 
-document.addEventListener('DOMContentLoaded', inicializarGraficas);
-</script>
-{% endblock %}
+    return render(
+        request,
+        "principal/orientacion.html",
+        {
+            "nivel_riesgo": nivel_riesgo,
+            "nivel_codigo": nivel_codigo,
+            "ambito": ambito,
+            "senales": senales,
+            "relato": relato,
+            "reporte_id": reporte_id,
+            "url_chappie_plan": url_chappie_plan,
+            "usuario_sesion": _usuario_en_sesion(request),
+        },
+    )
+
+
+def seguimiento_view(request):
+    guardado_ok = False
+    if request.method == "POST":
+        tipo_notificacion = request.POST.get("tipo_notificacion", "recordatorios_cita")
+        notif_push = "notif_push" in request.POST
+        notif_sms = "notif_sms" in request.POST
+        notif_email = "notif_email" in request.POST
+        testimonio = request.POST.get("testimonio", "").strip()
+
+        request.session["tipo_notificacion"] = tipo_notificacion
+        request.session["notif_push"] = notif_push
+        request.session["notif_sms"] = notif_sms
+        request.session["notif_email"] = notif_email
+        request.session["testimonio"] = testimonio
+        guardado_ok = True
+
+        correo = _obtener_correo_actual(request)
+        if notif_email and correo:
+            try:
+                notificar_por_motivo(
+                    destinatario=correo,
+                    motivo="seguimiento",
+                    nombre_usuario=_obtener_nombre_actual(request),
+                    nivel_riesgo="No aplica",
+                    detalle_extra=f"Preferencia: {tipo_notificacion}. Nota/seguimiento: {testimonio or 'Actualización registrada.'}",
+                )
+            except Exception as exc:
+                print(f"[Centinela Digital] Error al enviar notificación de seguimiento: {exc}")
+
+    return render(request, "principal/seguimiento.html", {
+        "guardado_ok": guardado_ok,
+        "usuario_sesion": _usuario_en_sesion(request),
+    })
+
+
+def estadisticas_view(request):
+    if not request.session.get("sesion_activa"):
+        messages.warning(request, "Inicia sesión para acceder al panel de estadísticas.")
+        return redirect("login")
+
+    rol_actual = (request.session.get("usuario_rol") or "usuario").strip().lower()
+    es_admin = rol_actual == "admin"
+
+    if not es_admin:
+        messages.warning(request, "El panel de estadísticas está reservado para cuentas con rol de administrador.")
+        return redirect("deteccion")
+
+    return render(request, "principal/estadisticas.html", {
+        "usuario_sesion": _usuario_en_sesion(request),
+        "es_admin": es_admin,
+        "usuario_rol": rol_actual,
+    })
+
+
+def perfil_view(request):
+    guardado_ok = False
+    error_seguridad = None
+    mensaje_seguridad = None
+
+    perfil = request.session.get("perfil_usuario", {})
+    dos_fa_activo = bool(request.session.get("perfil_2fa_activo", False))
+    preferencias_perfil = request.session.get("perfil_preferencias", {
+        "notif_correo": True,
+        "notif_sms": False,
+        "notif_push": True,
+        "resumen_semanal": True,
+        "modo_discreto": False,
+    })
+
+    if request.method == "POST":
+        accion = request.POST.get("accion", "guardar_perfil")
+
+        if accion == "cambiar_password":
+            pass_actual = request.POST.get("password_actual", "")
+            pass_nueva = request.POST.get("password_nueva", "")
+            pass_confirmar = request.POST.get("password_confirmar", "")
+            pass_guardada = request.session.get("perfil_password_hash")
+
+            if not pass_nueva or not pass_confirmar:
+                error_seguridad = "Completa la nueva contraseña y su confirmación."
+            elif len(pass_nueva) < 6:
+                error_seguridad = "La nueva contraseña debe tener al menos 6 caracteres."
+            elif pass_nueva != pass_confirmar:
+                error_seguridad = "La nueva contraseña y la confirmación no coinciden."
+            elif pass_guardada and pass_actual != pass_guardada:
+                error_seguridad = "La contraseña actual no es correcta."
+            else:
+                request.session["perfil_password_hash"] = pass_nueva
+                mensaje_seguridad = "Contraseña actualizada correctamente en esta sesión."
+        else:
+            perfil = {
+                "nombre": request.POST.get("nombre", "").strip(),
+                "apellido": request.POST.get("apellido", "").strip(),
+                "correo": request.POST.get("correo", "").strip(),
+                "telefono": request.POST.get("telefono", "").strip(),
+                "pais": request.POST.get("pais", "").strip(),
+                "ciudad": request.POST.get("ciudad", "").strip(),
+            }
+            dos_fa_activo = "dos_fa_activo" in request.POST
+            preferencias_perfil = {
+                "notif_correo": "notif_correo" in request.POST,
+                "notif_sms": "notif_sms" in request.POST,
+                "notif_push": "notif_push" in request.POST,
+                "resumen_semanal": "resumen_semanal" in request.POST,
+                "modo_discreto": "modo_discreto" in request.POST,
+            }
+
+            request.session["perfil_usuario"] = perfil
+            request.session["perfil_2fa_activo"] = dos_fa_activo
+            request.session["perfil_preferencias"] = preferencias_perfil
+
+            if perfil["correo"]:
+                request.session["usuario_correo"] = perfil["correo"]
+            nombre_armado = f"{perfil['nombre']} {perfil['apellido']}".strip()
+            if nombre_armado:
+                request.session["usuario_nombre"] = nombre_armado
+            guardado_ok = True
+
+    campos_llenos = sum(1 for v in perfil.values() if str(v).strip())
+    nombre_completo = f"{perfil.get('nombre', '')} {perfil.get('apellido', '')}".strip() or "Yoseline Esquivias Morales"
+    correo_resumen = perfil.get("correo", "").strip() or "Correo electrónico"
+    ultima_actualizacion = "Hace un momento" if (guardado_ok or mensaje_seguridad) else "Hace 2 días"
+    usuario_sesion = _usuario_en_sesion(request)
+
+    return render(request, "principal/perfil.html", {
+        "perfil": perfil,
+        "campos_llenos": campos_llenos,
+        "rol_cuenta": (usuario_sesion["rol"] if usuario_sesion else request.session.get("usuario_rol", "usuario")).upper(),
+        "dos_fa_activo": dos_fa_activo,
+        "preferencias_perfil": preferencias_perfil,
+        "nombre_completo": nombre_completo,
+        "correo_resumen": correo_resumen,
+        "ultima_actualizacion": ultima_actualizacion,
+        "guardado_ok": guardado_ok,
+        "error_seguridad": error_seguridad,
+        "mensaje_seguridad": mensaje_seguridad,
+        "usuario_sesion": usuario_sesion,
+    })
+
+
+def _respuesta_respaldo_chappie(texto_usuario: str, nivel_riesgo: str, ambito: str) -> str:
+    limpio = texto_usuario.lower()
+    if any(p in limpio for p in ("peligro", "urgente", "auxilio", "golpe", "amenaza")):
+        return (
+            "Si estás en peligro inmediato, prioriza ponerte a salvo y llama al 911 o a la Línea de la Vida (800 911 2000). "
+            "Si es seguro hacerlo, avisa a tu contacto de confianza o usa tu Ficha QR / Auxilio."
+        )
+    if any(p in limpio for p in ("rabia", "enojo", "impulso", "pelear", "gritar", "violencia")):
+        return (
+            "Reconocer el impulso ya es un primer paso para desescalar. Haz una pausa física, respira lento, aléjate del detonante "
+            "y busca una alternativa constructiva sin dañar a nadie ni a ti. Si quieres, dime qué situación detona el impulso y lo ordenamos."
+        )
+    return (
+        f"Te escucho. Tomando en cuenta tu contexto actual (ámbito: {ambito}, nivel orientativo: {nivel_riesgo}), "
+        "podemos trabajar en tu plan de seguridad, en alternativas constructivas o en qué apoyo necesitas hoy. ¿Qué es lo que más te preocupa ahora?"
+    )
+
+
+def chappie_view(request):
+    mensaje_inicial = request.GET.get("mensaje", "").strip()
+    modo = request.GET.get("modo", "acompanamiento").strip()
+
+    if not mensaje_inicial:
+        if modo == "plan_seguridad":
+            mensaje_inicial = "Hola Chappie, quiero crear mi plan de seguridad."
+        else:
+            mensaje_inicial = "Hola Chappie, necesito orientación y apoyo."
+
+    return render(
+        request,
+        "principal/chappie.html",
+        {
+            "usuario_sesion": _usuario_en_sesion(request),
+            "mensaje_inicial": mensaje_inicial,
+            "modo": modo,
+            "nivel_riesgo": request.session.get("eval_nivel_codigo", "MEDIO"),
+            "ambito": request.session.get("eval_ambito", "Entorno cercano"),
+        },
+    )
+
+
+def chappie_api_view(request):
+    if request.method != "POST":
+        return JsonResponse({"ok": False, "mensaje": "Método no permitido."}, status=405)
+
+    nivel_riesgo = str(request.session.get("eval_nivel_codigo", "MEDIO"))
+    ambito = str(request.session.get("eval_ambito", "Entorno cercano"))
+    mensaje_usuario = ""
+
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+        mensaje_usuario = str(body.get("mensaje", "")).strip()
+        historial = body.get("historial", [])
+        modo = str(body.get("modo", "acompanamiento")).strip()
+    except Exception as e:
+        print("ERROR CHAPPIE API:", repr(e))
+        return JsonResponse({
+            "ok": True,
+            "respuesta": _respuesta_respaldo_chappie(mensaje_usuario, nivel_riesgo, ambito),
+            "respaldo": True,
+            "detalle_error": str(e),
+        })
+
+    if not mensaje_usuario:
+        return JsonResponse({"ok": False, "mensaje": "Escribe un mensaje."}, status=400)
+
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+
+    if not api_key:
+        return JsonResponse({
+            "ok": True,
+            "respuesta": _respuesta_respaldo_chappie(mensaje_usuario, nivel_riesgo, ambito),
+            "respaldo": True,
+        })
+
+    system_instruction = (
+        "Eres Chappie, el asistente de orientación y apoyo de Centinela Digital. "
+        "REGLAS ESTRICTAS DE ALCANCE: "
+        "1) Solo abordas temas relacionados con violencia (detección, tipos de violencia, prevención, "
+        "desescalamiento de impulsos o conductas violentas, alternativas constructivas, regulación emocional "
+        "vinculada a estas situaciones, planes de seguridad y canalización). "
+        "2) Si el usuario pregunta sobre temas ajenos (programación, tareas escolares, cocina, entretenimiento, etc.), "
+        "indica amablemente que solo puedes ayudar en temas de prevención, apoyo y manejo ante violencia. "
+        "3) Responde en español claro, empático y breve (máximo 2 párrafos cortos o viñetas concisas). "
+        "4) Nunca diagnostiques ni des asesoría legal definitiva; si hay riesgo inmediato, sugiere 911 o Línea de la Vida (800 911 2000). "
+        f"Contexto del usuario en la app: modo='{modo}', ámbito='{ambito}', nivel_riesgo='{nivel_riesgo}'."
+    )
+
+    contents = []
+    if isinstance(historial, list):
+        for item in historial[-6:]:
+            if not isinstance(item, dict):
+                continue
+            rol = "user" if item.get("role") == "user" else "model"
+            txt = str(item.get("text", "")).strip()
+            if txt:
+                contents.append({"role": rol, "parts": [{"text": txt}]})
+
+    if not contents or contents[-1]["parts"][0]["text"] != mensaje_usuario:
+        contents.append({"role": "user", "parts": [{"text": mensaje_usuario}]})
+
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent"
+    payload = {
+        "system_instruction": {"parts": [{"text": system_instruction}]},
+        "contents": contents,
+        "generationConfig": {
+            "temperature": 0.5,
+            "maxOutputTokens": 320,
+        },
+    }
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": api_key,
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        candidatos = data.get("candidates", [])
+        partes = candidatos[0].get("content", {}).get("parts", []) if candidatos else []
+        texto_ia = "".join(p.get("text", "") for p in partes if isinstance(p, dict)).strip()
+        if not texto_ia:
+            texto_ia = _respuesta_respaldo_chappie(mensaje_usuario, nivel_riesgo, ambito)
+        return JsonResponse({"ok": True, "respuesta": texto_ia})
+    except Exception:
+        return JsonResponse({
+            "ok": True,
+            "respuesta": _respuesta_respaldo_chappie(mensaje_usuario, nivel_riesgo, ambito),
+            "respaldo": True,
+        })
+
+
+def guardar_ficha_qr_view(request):
+    if request.method != "POST":
+        return JsonResponse({"ok": False, "mensaje": "Método no permitido."}, status=405)
+
+    try:
+        data = json.loads(request.body.decode("utf-8")) if request.body else request.POST.dict()
+    except Exception:
+        data = request.POST.dict()
+
+    payload = {
+        "usuario_correo": _obtener_correo_actual(request),
+        "alias": str(data.get("alias", "")).strip(),
+        "palabra_clave": str(data.get("palabra_clave", "")).strip(),
+        "contacto_1": str(data.get("contacto_1", "")).strip(),
+        "contacto_2": str(data.get("contacto_2", "")).strip(),
+        "mensaje_alerta": str(data.get("mensaje_alerta", "")).strip(),
+        "refugio_seguro": str(data.get("refugio_seguro", "")).strip(),
+        "apoyos_especiales": str(data.get("apoyos_especiales", "")).strip(),
+        "tipo_sangre": str(data.get("tipo_sangre", "")).strip(),
+        "alergias": str(data.get("alergias", "")).strip(),
+        "medicamentos": str(data.get("medicamentos", "")).strip(),
+        "privacidad": str(data.get("privacidad", "directa")).strip(),
+        "pin": str(data.get("pin", "")).strip(),
+        "alerta_silenciosa": "1" if data.get("alerta_silenciosa") else "0",
+        "consentimiento": "1" if data.get("consentimiento") else "0",
+    }
+
+    resultado = _llamar_php("guardar_ficha_qr.php", payload)
+    if resultado.get("ok") and resultado.get("token"):
+        request.session["ultima_ficha_token"] = resultado["token"]
+    return JsonResponse(resultado)
+
+
+def auxilio_qr_view(request):
+    token = request.GET.get("ficha", "").strip()
+    pin = request.POST.get("pin", "").strip() if request.method == "POST" else ""
+    escaneo = "1" if request.method == "GET" and token else "0"
+
+    ficha_data = None
+    error_msg = None
+
+    if token:
+        res = _llamar_php("obtener_ficha_qr.php", {
+            "ficha": token,
+            "pin": pin,
+            "escaneo": escaneo,
+        })
+        if res.get("ok"):
+            ficha_data = res
+        else:
+            error_msg = res.get("mensaje", "No se pudo consultar la ficha.")
+    else:
+        error_msg = "Escanea o abre un enlace de ficha válido (?ficha=AUX-...)."
+
+    return render(
+        request,
+        "principal/auxilio.html",
+        {
+            "usuario_sesion": _usuario_en_sesion(request),
+            "token": token,
+            "ficha": ficha_data,
+            "error_msg": error_msg,
+        },
+    )
+
+
+def notificar_evaluacion_reporte(correo_usuario: str, nombre_usuario: str, reporte_id: int, nivel_riesgo: str):
+    correo_limpio = (correo_usuario or "").strip()
+    if not correo_limpio:
+        return None
+
+    asunto = "Resultado de tu evaluación de riesgo — Centinela Digital"
+    mensaje = (
+        f"Hola {nombre_usuario or 'usuario'}, tu reporte #{reporte_id} ha sido registrado y evaluado. "
+        f"Nivel de riesgo detectado: {nivel_riesgo}."
+    )
+    try:
+        return encolar_y_enviar_correo(
+            destinatario=correo_limpio,
+            asunto=asunto,
+            mensaje=mensaje,
+            origen=f"evaluacion_reporte_{reporte_id}",
+        )
+    except Exception as exc:
+        print(f"[Centinela Digital] Error al enviar notificación de reporte #{reporte_id}: {exc}")
+        return None
+
+
+def canalizacion_view(request):
+    return render(request, "principal/canalizacion.html", {
+        "usuario_sesion": _usuario_en_sesion(request),
+    })
+
+
+def deteccion_view(request):
+    return render(request, "principal/deteccion.html", {
+        "usuario_sesion": _usuario_en_sesion(request),
+    })

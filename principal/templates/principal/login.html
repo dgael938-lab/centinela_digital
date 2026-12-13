@@ -49,29 +49,60 @@
 
     <!-- Columna Derecha -->
     <div class="bg-[#f7f2fa] p-6 sm:p-8 rounded-3xl border border-[#efe8f4] min-w-0">
-        <h3 class="text-2xl font-bold text-[#241c29] mb-1">Iniciar sesión</h3>
-        <p class="text-xs text-[#7c7282] mb-4">Ingresa tu cuenta para continuar</p>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+                <h3 id="tituloLoginModo" class="text-2xl font-bold text-[#241c29] mb-0.5">Iniciar sesión</h3>
+                <p id="subtituloLoginModo" class="text-xs text-[#7c7282]">Ingresa tu cuenta para continuar</p>
+            </div>
 
-        <form method="POST">
+            <!-- Selector de modo de acceso (Usuario / Administrador) -->
+            <div class="inline-flex rounded-xl bg-white p-1 border border-[#e6dfec] text-xs font-semibold" role="group" aria-label="Tipo de acceso">
+                <button type="button"
+                        id="btnModoUsuario"
+                        data-modo="usuario"
+                        class="modo-login-btn px-3 py-1.5 rounded-lg bg-[#6b2158] text-white transition cursor-pointer">
+                    Usuario
+                </button>
+                <button type="button"
+                        id="btnModoAdmin"
+                        data-modo="admin"
+                        class="modo-login-btn px-3 py-1.5 rounded-lg text-[#4a4052] hover:bg-[#f7f2fa] transition cursor-pointer">
+                    Administrador
+                </button>
+            </div>
+        </div>
+
+        <!-- Aviso informativo al seleccionar modo Administrador -->
+        <div id="avisoModoAdmin"
+             class="hidden mb-3.5 px-3.5 py-2.5 rounded-xl bg-[#efe5f7] border border-[#d9c3eb] text-xs text-[#3f1837]">
+            <strong class="font-bold">Acceso administrativo:</strong> entra con tu correo y contraseña de administrador. Si tu cuenta tiene <code class="font-mono text-[11px]">rol = admin</code>, irás directo al panel de <strong>Estadísticas</strong>.
+        </div>
+
+        <form method="POST" id="formLoginCentinela">
             {% csrf_token %}
+            <input type="hidden" name="tipo_acceso_solicitado" id="tipoAccesoSolicitado" value="usuario">
 
             <div class="mb-3">
-                <label class="block text-xs font-semibold text-[#4a4052] mb-1">Correo electrónico</label>
-                <input type="email" name="correo" placeholder="Ingresa tu correo electrónico" required
+                <label for="inputCorreoLogin" class="block text-xs font-semibold text-[#4a4052] mb-1">Correo electrónico</label>
+                <input id="inputCorreoLogin" type="email" name="correo" placeholder="Ingresa tu correo electrónico" required
                        class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#e6dfec] text-[#241c29] placeholder-[#a59ca9] focus:outline-none focus:ring-2 focus:ring-[#e38b52]/50 focus:border-[#e38b52] text-sm">
             </div>
 
             <div class="mb-1.5">
-                <label class="block text-xs font-semibold text-[#4a4052] mb-1">Contraseña</label>
-                <input type="password" name="password" placeholder="Ingresa tu contraseña" required
+                <label for="inputPasswordLogin" class="block text-xs font-semibold text-[#4a4052] mb-1">Contraseña</label>
+                <input id="inputPasswordLogin" type="password" name="password" placeholder="Ingresa tu contraseña" required
                        class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#e6dfec] text-[#241c29] placeholder-[#a59ca9] focus:outline-none focus:ring-2 focus:ring-[#e38b52]/50 focus:border-[#e38b52] text-sm">
             </div>
 
             <div class="text-right mb-4">
-                <a href="#" class="text-xs font-semibold text-[#6d285b] hover:underline">¿Olvidaste tu contraseña?</a>
+                <a href="#recuperar-password"
+                   id="btnOlvidePassword"
+                   class="text-xs font-semibold text-[#6d285b] hover:underline">¿Olvidaste tu contraseña?</a>
             </div>
 
-            <button type="submit" class="w-full bg-[#e38b52] hover:bg-[#d67b40] text-white font-semibold py-2.5 rounded-xl transition text-sm mb-3.5">
+            <button type="submit"
+                    id="btnSubmitLogin"
+                    class="w-full bg-[#e38b52] hover:bg-[#d67b40] text-white font-semibold py-2.5 rounded-xl transition text-sm mb-3.5 cursor-pointer">
                 Iniciar sesión
             </button>
 
@@ -81,9 +112,127 @@
                 </p>
             </div>
         </form>
+
+        <!-- Panel desplegable de recuperación de contraseña -->
+        <div id="panelRecuperarPassword"
+             class="hidden mt-4 pt-4 border-t border-[#e7dcf0] bg-white/80 rounded-2xl p-4">
+            <p class="text-xs font-bold text-[#241c29] mb-1">Restablecer contraseña</p>
+            <p class="text-xs text-[#655b6b] mb-3">
+                Ingresa tu correo registrado y define tu nueva contraseña para actualizar el acceso.
+            </p>
+            <form method="POST" action="{% url 'recuperar_password' %}" class="space-y-2.5">
+                {% csrf_token %}
+                <input id="inputCorreoRecuperar"
+                       type="email"
+                       name="correo_recuperacion"
+                       required
+                       placeholder="Correo registrado"
+                       class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#e6dfec] text-xs text-[#241c29] placeholder-[#a59ca9] focus:outline-none focus:ring-2 focus:ring-[#6d285b]/30 focus:border-[#6d285b]">
+
+                <input type="password"
+                       name="nueva_password"
+                       required
+                       minlength="6"
+                       placeholder="Nueva contraseña (mín. 6 caracteres)"
+                       class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#e6dfec] text-xs text-[#241c29] placeholder-[#a59ca9] focus:outline-none focus:ring-2 focus:ring-[#6d285b]/30 focus:border-[#6d285b]">
+
+                <input type="password"
+                       name="confirmar_password"
+                       required
+                       minlength="6"
+                       placeholder="Confirmar nueva contraseña"
+                       class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#e6dfec] text-xs text-[#241c29] placeholder-[#a59ca9] focus:outline-none focus:ring-2 focus:ring-[#6d285b]/30 focus:border-[#6d285b]">
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button"
+                            id="btnCancelarRecuperar"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#655b6b] hover:bg-[#f0e6f5] transition">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#6d285b] hover:bg-[#581f49] text-white transition">
+                        Guardar nueva contraseña
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 
 </div>
+
+<script>
+(function () {
+    const btnOlvide = document.getElementById("btnOlvidePassword");
+    const panel = document.getElementById("panelRecuperarPassword");
+    const btnCancelar = document.getElementById("btnCancelarRecuperar");
+    const correoLogin = document.getElementById("inputCorreoLogin");
+    const correoRecuperar = document.getElementById("inputCorreoRecuperar");
+
+    const btnModoUsuario = document.getElementById("btnModoUsuario");
+    const btnModoAdmin = document.getElementById("btnModoAdmin");
+    const tipoAccesoInput = document.getElementById("tipoAccesoSolicitado");
+    const avisoModoAdmin = document.getElementById("avisoModoAdmin");
+    const tituloModo = document.getElementById("tituloLoginModo");
+    const subtituloModo = document.getElementById("subtituloLoginModo");
+    const btnSubmitLogin = document.getElementById("btnSubmitLogin");
+
+    function establecerModoLogin(modo) {
+        const esAdmin = modo === "admin";
+        if (tipoAccesoInput) tipoAccesoInput.value = esAdmin ? "admin" : "usuario";
+
+        if (btnModoUsuario && btnModoAdmin) {
+            if (esAdmin) {
+                btnModoAdmin.classList.remove("text-[#4a4052]", "hover:bg-[#f7f2fa]");
+                btnModoAdmin.classList.add("bg-[#6b2158]", "text-white");
+                btnModoUsuario.classList.remove("bg-[#6b2158]", "text-white");
+                btnModoUsuario.classList.add("text-[#4a4052]", "hover:bg-[#f7f2fa]");
+            } else {
+                btnModoUsuario.classList.remove("text-[#4a4052]", "hover:bg-[#f7f2fa]");
+                btnModoUsuario.classList.add("bg-[#6b2158]", "text-white");
+                btnModoAdmin.classList.remove("bg-[#6b2158]", "text-white");
+                btnModoAdmin.classList.add("text-[#4a4052]", "hover:bg-[#f7f2fa]");
+            }
+        }
+
+        if (avisoModoAdmin) avisoModoAdmin.classList.toggle("hidden", !esAdmin);
+        if (tituloModo) tituloModo.textContent = esAdmin ? "Acceso administrador" : "Iniciar sesión";
+        if (subtituloModo) {
+            subtituloModo.textContent = esAdmin
+                ? "Ingresa tus credenciales administrativas para monitorear estadísticas"
+                : "Ingresa tu cuenta para continuar";
+        }
+        if (btnSubmitLogin) {
+            btnSubmitLogin.textContent = esAdmin ? "Entrar como administrador" : "Iniciar sesión";
+        }
+        if (correoLogin) {
+            correoLogin.placeholder = esAdmin ? "Correo de administrador" : "Ingresa tu correo electrónico";
+            if (esAdmin) correoLogin.focus();
+        }
+    }
+
+    if (btnModoUsuario) btnModoUsuario.addEventListener("click", () => establecerModoLogin("usuario"));
+    if (btnModoAdmin) btnModoAdmin.addEventListener("click", () => establecerModoLogin("admin"));
+
+    if (btnOlvide && panel) {
+        btnOlvide.addEventListener("click", function (e) {
+            e.preventDefault();
+            panel.classList.toggle("hidden");
+            if (!panel.classList.contains("hidden") && correoRecuperar) {
+                if (correoLogin && correoLogin.value.trim() && !correoRecuperar.value.trim()) {
+                    correoRecuperar.value = correoLogin.value.trim();
+                }
+                correoRecuperar.focus();
+            }
+        });
+    }
+
+    if (btnCancelar && panel) {
+        btnCancelar.addEventListener("click", function () {
+            panel.classList.add("hidden");
+        });
+    }
+})();
+</script>
 
 <style>
 .dos-columnas-centinela {
