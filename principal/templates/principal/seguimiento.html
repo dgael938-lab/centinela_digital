@@ -7,23 +7,26 @@
 <style>
   .paso-timeline {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
+    justify-content: space-between;
     gap: 12px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    margin-bottom: 8px;
-    border: 1px solid transparent;
-    transition: background 0.2s, border-color 0.2s;
+    padding: 12px 14px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+    border: 1px solid #f0e6ee;
+    background: #ffffff;
+    transition: all 0.2s ease;
   }
 
   .paso-timeline:hover {
-    background: #f7eef5;
-    border-color: #ead5e6;
+    background: #fbf5fa;
+    border-color: #d8b4d0;
+    transform: translateY(-1px);
   }
 
   .paso-num {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 999px;
     display: inline-flex;
     align-items: center;
@@ -33,6 +36,12 @@
     background: #ece6ec;
     color: #241c29;
     flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .paso-timeline.completado {
+    background: #fffaf5;
+    border-color: #f3d5bf;
   }
 
   .paso-timeline.completado .paso-num {
@@ -42,7 +51,8 @@
 
   .paso-timeline.activo {
     background: #fbf3f9;
-    border-color: #d8b4d0;
+    border-color: #6d285b;
+    box-shadow: 0 4px 14px rgba(109, 40, 91, 0.08);
   }
 
   .paso-timeline.activo .paso-num {
@@ -54,62 +64,216 @@
 {% endblock %}
 
 {% block content %}
-<div class="mb-6">
-  <h1 class="text-2xl sm:text-3xl font-bold text-[#241c29]">Seguimiento al estado de la atención</h1>
-  <p class="text-sm text-[#6b5e73] mt-1">Sigue el estado de la atención del caso.</p>
+<div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+  <div>
+    <span class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-[#f7eef5] text-[#6d285b] mb-2">
+      <span class="w-2 h-2 rounded-full bg-[#6d285b]"></span>
+      Acompañamiento continuo · Centinela Digital
+    </span>
+    <h1 class="text-2xl sm:text-3xl font-bold text-[#241c29]">Seguimiento al estado de la atención</h1>
+    <p class="text-sm text-[#6b5e73] mt-1">Consulta el avance de tu caso, registra tu testimonio y mantén tus apoyos a la mano.</p>
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <a href="{% url 'canalizacion' %}"
+       class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-[#d8b4d0] text-[#6d285b] bg-white hover:bg-[#fbf3f9] transition">
+      Ir a Canalización
+    </a>
+    <a href="{% url 'chappie' %}"
+       class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#6d285b] text-white hover:bg-[#581f49] transition">
+      Hablar con Chappie
+    </a>
+  </div>
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6 items-start">
+<!-- Tarjetas de resumen rápido -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+  <div class="bg-white border border-[#f0e6ee] rounded-2xl p-4 shadow-sm">
+    <p class="text-xs font-semibold uppercase tracking-wide text-[#6b5e73]">Estado del registro</p>
+    <p class="text-base font-bold text-[#241c29] mt-1">
+      {% if request.session.ultimo_reporte_id %}
+        Reporte #{{ request.session.ultimo_reporte_id }} vinculado
+      {% else %}
+        Seguimiento preventivo activo
+      {% endif %}
+    </p>
+    <p class="text-xs text-[#6b5e73] mt-1">Actualización confidencial en sesión</p>
+  </div>
+
+  <div class="bg-white border border-[#f0e6ee] rounded-2xl p-4 shadow-sm">
+    <p class="text-xs font-semibold uppercase tracking-wide text-[#6b5e73]">Progreso del proceso</p>
+    <div class="flex items-center justify-between mt-1">
+      <p id="textoPorcentaje" class="text-base font-bold text-[#6d285b]">20% completado</p>
+      <span id="badgeNivelOrientativo" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#fff3eb] text-[#b85d24]">
+        {% if request.session.eval_nivel_codigo %}
+          Nivel: {{ request.session.eval_nivel_codigo|title }}
+        {% else %}
+          En monitoreo
+        {% endif %}
+      </span>
+    </div>
+    <div class="w-full h-2 bg-[#f3eaf1] rounded-full overflow-hidden mt-2">
+      <div id="barraProgresoCaso" class="h-full bg-gradient-to-r from-[#e38b52] to-[#6d285b] rounded-full transition-all duration-300" style="width: 20%;"></div>
+    </div>
+  </div>
+
+  <div class="bg-white border border-[#f0e6ee] rounded-2xl p-4 shadow-sm">
+    <p class="text-xs font-semibold uppercase tracking-wide text-[#6b5e73]">Respaldo inmediato</p>
+    <p class="text-base font-bold text-[#241c29] mt-1">Ficha QR y líneas de apoyo</p>
+    <a href="{% url 'auxilio' %}" class="inline-block text-xs font-semibold text-[#6d285b] hover:underline mt-1">
+      Abrir Ficha de Auxilio →
+    </a>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-6 items-start">
+  <!-- Columna izquierda: Línea de tiempo -->
   <section class="bg-white border border-[#f0e6ee] rounded-2xl p-5 shadow-sm">
-    <div class="flex items-center justify-between gap-2 mb-3">
+    <div class="flex items-center justify-between gap-2 mb-1">
       <h2 class="text-lg font-bold text-[#241c29] m-0">Línea de tiempo del caso</h2>
       <span id="etiquetaEtapaActual" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#f7eef5] text-[#6d285b]">
         Etapa 1: Recibido
       </span>
     </div>
+    <p class="text-xs text-[#6b5e73] mb-4">Haz clic en cualquier etapa o usa el botón inferior para actualizar el avance.</p>
 
-    <div class="paso-timeline" data-paso="1" data-nombre="Recibido"><span class="paso-num">1</span><span>Recibido</span></div>
-    <div class="paso-timeline" data-paso="2" data-nombre="En revisión"><span class="paso-num">2</span><span>En revisión</span></div>
-    <div class="paso-timeline" data-paso="3" data-nombre="Canalizado"><span class="paso-num">3</span><span>Canalizado</span></div>
-    <div class="paso-timeline" data-paso="4" data-nombre="En atención"><span class="paso-num">4</span><span>En atención</span></div>
-    <div class="paso-timeline" data-paso="5" data-nombre="Cerrado"><span class="paso-num">5</span><span>Cerrado</span></div>
-
-    <button type="button"
-            id="btnAvanzarEtapa"
-            class="mt-3 w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-[#6d285b] hover:bg-[#581f49] text-white transition cursor-pointer">
-      Avanzar etapa →
-    </button>
-  </section>
-
-  <section class="bg-white border border-[#f0e6ee] rounded-2xl p-6 shadow-sm">
-    <form id="formSeguimiento" method="post">
-      {% csrf_token %}
-      <input type="hidden" id="etapa_actual_input" name="etapa_actual" value="1">
-
-      <h2 class="text-lg font-bold text-[#241c29] mt-0 mb-1">Registro y testimonio del caso</h2>
-      <p class="text-xs sm:text-sm text-[#6b5e73] mb-4">
-        Comparte cómo has avanzado o cómo te has sentido durante el proceso. Para ajustar tus canales de aviso, ve a tu
-        <a href="{% url 'perfil' %}" class="text-[#6d285b] font-semibold hover:underline">Perfil</a>.
-      </p>
-
-      <div class="mb-4">
-        <label for="testimonio" class="block text-sm font-semibold text-[#241c29] mb-1.5">
-          Testimonio <span class="font-normal text-[#6b5e73]">(Opcional)</span>
-        </label>
-        <textarea id="testimonio"
-                  name="testimonio"
-                  rows="4"
-                  placeholder="Si lo deseas, comparte cómo te has sentido."
-                  class="w-full box-border px-3.5 py-2.5 border border-[#d6cbd4] rounded-xl text-sm text-[#241c29] bg-white focus:outline-none focus:border-[#6d285b]"></textarea>
+    <div class="paso-timeline" data-paso="1" data-nombre="Recibido">
+      <div class="flex items-start gap-3">
+        <span class="paso-num">1</span>
+        <div>
+          <p class="text-sm font-bold text-[#241c29] m-0">Recibido</p>
+          <p class="text-xs text-[#6b5e73] mt-0.5 m-0">Registro inicial ingresado al sistema.</p>
+        </div>
       </div>
+      <span class="estado-pill text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#f4eff3] text-[#6b5e73] shrink-0">Pendiente</span>
+    </div>
 
-      <button type="submit"
-              id="btnGuardarSeguimiento"
-              class="w-full py-3 px-4 rounded-xl text-sm font-semibold bg-[#e38b52] hover:bg-[#cf763d] text-white transition cursor-pointer">
-        ✓ Guardar seguimiento
+    <div class="paso-timeline" data-paso="2" data-nombre="En revisión">
+      <div class="flex items-start gap-3">
+        <span class="paso-num">2</span>
+        <div>
+          <p class="text-sm font-bold text-[#241c29] m-0">En revisión</p>
+          <p class="text-xs text-[#6b5e73] mt-0.5 m-0">Valoración de señales y nivel orientativo.</p>
+        </div>
+      </div>
+      <span class="estado-pill text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#f4eff3] text-[#6b5e73] shrink-0">Pendiente</span>
+    </div>
+
+    <div class="paso-timeline" data-paso="3" data-nombre="Canalizado">
+      <div class="flex items-start gap-3">
+        <span class="paso-num">3</span>
+        <div>
+          <p class="text-sm font-bold text-[#241c29] m-0">Canalizado</p>
+          <p class="text-xs text-[#6b5e73] mt-0.5 m-0">Asignación de rutas e instituciones de apoyo.</p>
+        </div>
+      </div>
+      <span class="estado-pill text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#f4eff3] text-[#6b5e73] shrink-0">Pendiente</span>
+    </div>
+
+    <div class="paso-timeline" data-paso="4" data-nombre="En atención">
+      <div class="flex items-start gap-3">
+        <span class="paso-num">4</span>
+        <div>
+          <p class="text-sm font-bold text-[#241c29] m-0">En atención</p>
+          <p class="text-xs text-[#6b5e73] mt-0.5 m-0">Acompañamiento activo con red o especialista.</p>
+        </div>
+      </div>
+      <span class="estado-pill text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#f4eff3] text-[#6b5e73] shrink-0">Pendiente</span>
+    </div>
+
+    <div class="paso-timeline" data-paso="5" data-nombre="Cerrado">
+      <div class="flex items-start gap-3">
+        <span class="paso-num">5</span>
+        <div>
+          <p class="text-sm font-bold text-[#241c29] m-0">Cerrado</p>
+          <p class="text-xs text-[#6b5e73] mt-0.5 m-0">Proceso concluido y documentado.</p>
+        </div>
+      </div>
+      <span class="estado-pill text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#f4eff3] text-[#6b5e73] shrink-0">Pendiente</span>
+    </div>
+
+    <div class="mt-4 flex gap-2">
+      <button type="button"
+              id="btnAvanzarEtapa"
+              class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold bg-[#6d285b] hover:bg-[#581f49] text-white transition cursor-pointer">
+        Avanzar etapa →
       </button>
-    </form>
+      <button type="button"
+              id="btnReiniciarEtapa"
+              title="Volver a etapa 1"
+              class="px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-[#d6cbd4] text-[#6b5e73] hover:bg-[#f7eef5] transition cursor-pointer">
+        Reiniciar
+      </button>
+    </div>
   </section>
+
+  <!-- Columna derecha: Guía de etapa + Formulario de testimonio + Historial -->
+  <div class="space-y-6">
+    <!-- Tarjeta dinámica de orientación según la etapa -->
+    <section class="rounded-2xl p-5 bg-gradient-to-r from-[#6d285b] to-[#4f1b42] text-white shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-[#f3d4eb]">Recomendación de tu etapa actual</span>
+          <h3 id="tituloOrientacionEtapa" class="text-lg font-bold mt-0.5 m-0">Tu caso fue recibido</h3>
+          <p id="detalleOrientacionEtapa" class="text-xs sm:text-sm text-[#f7e9f3] mt-1 m-0">
+            Ya cuentas con un punto de partida. Puedes completar una evaluación o conversar con Chappie para recibir orientación personalizada.
+          </p>
+        </div>
+        <a id="ctaOrientacionEtapa"
+           href="{% url 'evaluacion' %}"
+           class="shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#e38b52] hover:bg-[#cf763d] text-white text-center transition">
+          Ir a Evaluación
+        </a>
+      </div>
+    </section>
+
+    <!-- Tu formulario original mejorado -->
+    <section class="bg-white border border-[#f0e6ee] rounded-2xl p-6 shadow-sm">
+      <form id="formSeguimiento" method="post">
+        {% csrf_token %}
+        <input type="hidden" id="etapa_actual_input" name="etapa_actual" value="1">
+
+        <h2 class="text-lg font-bold text-[#241c29] mt-0 mb-1">Registro y testimonio del caso</h2>
+        <p class="text-xs sm:text-sm text-[#6b5e73] mb-4">
+          Comparte cómo has avanzado o cómo te has sentido durante el proceso. Para ajustar tus canales de aviso, ve a tu
+          <a href="{% url 'perfil' %}" class="text-[#6d285b] font-semibold hover:underline">Perfil</a>.
+        </p>
+
+        <div class="mb-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="testimonio" class="block text-sm font-semibold text-[#241c29]">
+              Testimonio <span class="font-normal text-[#6b5e73]">(Opcional)</span>
+            </label>
+            <span id="contadorCaracteres" class="text-xs text-[#6b5e73]">0 caracteres</span>
+          </div>
+          <textarea id="testimonio"
+                    name="testimonio"
+                    rows="4"
+                    placeholder="Si lo deseas, comparte cómo te has sentido, qué acciones tomaste o qué apoyo recibiste."
+                    class="w-full box-border px-3.5 py-2.5 border border-[#d6cbd4] rounded-xl text-sm text-[#241c29] bg-white focus:outline-none focus:border-[#6d285b]"></textarea>
+        </div>
+
+        <button type="submit"
+                id="btnGuardarSeguimiento"
+                class="w-full py-3 px-4 rounded-xl text-sm font-semibold bg-[#e38b52] hover:bg-[#cf763d] text-white transition cursor-pointer">
+          ✓ Guardar seguimiento
+        </button>
+      </form>
+
+      <!-- Bitácora visual de actualizaciones guardadas -->
+      <div class="mt-6 pt-5 border-t border-[#f0e6ee]">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-sm font-bold text-[#241c29] m-0">Historial de actualizaciones en sesión</h3>
+          <span class="text-[11px] text-[#6b5e73]">Guardado localmente</span>
+        </div>
+        <ul id="listaHistorialSeguimiento" class="space-y-2 text-xs text-[#241c29] m-0 p-0 list-none">
+          <li class="p-3 rounded-xl bg-[#faf6f9] border border-[#f0e6ee] text-[#6b5e73]">
+            Aún no hay registros guardados en esta sesión. Escribe un testimonio y pulsa <strong>Guardar seguimiento</strong>.
+          </li>
+        </ul>
+      </div>
+    </section>
+  </div>
 </div>
 {% endblock %}
 
@@ -120,29 +284,71 @@
   const tieneCasoPrevio = Boolean("{{ request.session.ultimo_reporte_id|default:'' }}" || "{{ request.session.eval_nivel_codigo|default:'' }}");
   const etapaInicialPorDefecto = tieneCasoPrevio ? 2 : 1;
 
+  const guiasPorEtapa = {
+    1: {
+      titulo: "Tu caso fue recibido",
+      detalle: "Ya cuentas con un punto de partida. Puedes realizar tu evaluación o conversar con Chappie para orientarte.",
+      ctaTexto: "Ir a Evaluación",
+      ctaUrl: "{% url 'evaluacion' %}"
+    },
+    2: {
+      titulo: "Caso en etapa de revisión",
+      detalle: "Se están valorando los indicadores detectados. Revisa las recomendaciones preventivas de orientación.",
+      ctaTexto: "Ver Orientación",
+      ctaUrl: "{% url 'orientacion' %}"
+    },
+    3: {
+      titulo: "Tu caso ya fue canalizado",
+      detalle: "Consulta las instituciones, líneas de ayuda y rutas disponibles según tu situación.",
+      ctaTexto: "Abrir Canalización",
+      ctaUrl: "{% url 'canalizacion' %}"
+    },
+    4: {
+      titulo: "Acompañamiento en atención activa",
+      detalle: "Mantén a la mano tu Ficha QR de auxilio y registra en tu testimonio cómo te vas sintiendo.",
+      ctaTexto: "Ver Ficha QR",
+      ctaUrl: "{% url 'auxilio' %}"
+    },
+    5: {
+      titulo: "Seguimiento concluido",
+      detalle: "El ciclo actual se marcó como cerrado. Siempre puedes volver a consultar a Chappie cuando lo necesites.",
+      ctaTexto: "Hablar con Chappie",
+      ctaUrl: "{% url 'chappie' %}"
+    }
+  };
+
   function cargarEstado() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
-        return { etapaActual: etapaInicialPorDefecto, testimonio: "" };
+        return { etapaActual: etapaInicialPorDefecto, testimonio: "", historial: [] };
       }
       const parsed = JSON.parse(raw);
       const etapaNum = Number(parsed.etapaActual);
       return {
         etapaActual: etapaNum >= 1 && etapaNum <= 5 ? etapaNum : etapaInicialPorDefecto,
-        testimonio: typeof parsed.testimonio === "string" ? parsed.testimonio : ""
+        testimonio: typeof parsed.testimonio === "string" ? parsed.testimonio : "",
+        historial: Array.isArray(parsed.historial) ? parsed.historial : []
       };
     } catch (_) {
-      return { etapaActual: etapaInicialPorDefecto, testimonio: "" };
+      return { etapaActual: etapaInicialPorDefecto, testimonio: "", historial: [] };
     }
   }
 
   function init() {
     const testimonioInput = document.querySelector("#testimonio");
+    const contadorCaracteres = document.querySelector("#contadorCaracteres");
     const btnGuardar = document.querySelector("#btnGuardarSeguimiento");
     const btnAvanzar = document.querySelector("#btnAvanzarEtapa");
+    const btnReiniciar = document.querySelector("#btnReiniciarEtapa");
     const etiquetaEtapa = document.querySelector("#etiquetaEtapaActual");
     const etapaInput = document.querySelector("#etapa_actual_input");
+    const textoPorcentaje = document.querySelector("#textoPorcentaje");
+    const barraProgreso = document.querySelector("#barraProgresoCaso");
+    const tituloGuia = document.querySelector("#tituloOrientacionEtapa");
+    const detalleGuia = document.querySelector("#detalleOrientacionEtapa");
+    const ctaGuia = document.querySelector("#ctaOrientacionEtapa");
+    const listaHistorial = document.querySelector("#listaHistorialSeguimiento");
     const pasos = Array.from(document.querySelectorAll(".paso-timeline[data-paso]"));
 
     let estado = cargarEstado();
@@ -158,39 +364,84 @@
       return match ? (match.dataset.nombre || match.textContent.trim()) : "Recibido";
     }
 
+    function actualizarContador() {
+      if (contadorCaracteres && testimonioInput) {
+        contadorCaracteres.textContent = `${testimonioInput.value.length} caracteres`;
+      }
+    }
+
+    function pintarHistorial() {
+      if (!listaHistorial) return;
+      if (!estado.historial.length) {
+        listaHistorial.innerHTML = `
+          <li class="p-3 rounded-xl bg-[#faf6f9] border border-[#f0e6ee] text-[#6b5e73]">
+            Aún no hay registros guardados en esta sesión. Escribe un testimonio y pulsa <strong>Guardar seguimiento</strong>.
+          </li>`;
+        return;
+      }
+
+      listaHistorial.innerHTML = estado.historial.map(item => `
+        <li class="p-3 rounded-xl bg-[#faf6f9] border border-[#ead5e6]">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-semibold text-[#6d285b]">${item.etapa}</span>
+            <span class="text-[11px] text-[#6b5e73]">${item.fecha}</span>
+          </div>
+          <p class="m-0 text-[#241c29]">${item.texto ? item.texto.replace(/</g, "&lt;") : "Actualización de etapa sin comentario adicional."}</p>
+        </li>
+      `).join("");
+    }
+
     function pintarLineaTiempo(etapa) {
       const etapaSegura = Math.min(5, Math.max(1, Number(etapa) || 1));
       estado.etapaActual = etapaSegura;
+      const porcentaje = etapaSegura * 20;
 
-      if (etapaInput) {
-        etapaInput.value = String(etapaSegura);
+      if (etapaInput) etapaInput.value = String(etapaSegura);
+      if (etiquetaEtapa) etiquetaEtapa.textContent = `Etapa ${etapaSegura}: ${obtenerNombreEtapa(etapaSegura)}`;
+      if (textoPorcentaje) textoPorcentaje.textContent = `${porcentaje}% completado`;
+      if (barraProgreso) barraProgreso.style.width = `${porcentaje}%`;
+
+      const guia = guiasPorEtapa[etapaSegura];
+      if (guia && tituloGuia && detalleGuia && ctaGuia) {
+        tituloGuia.textContent = guia.titulo;
+        detalleGuia.textContent = guia.detalle;
+        ctaGuia.textContent = guia.ctaTexto;
+        ctaGuia.href = guia.ctaUrl;
       }
-      if (etiquetaEtapa) {
-        etiquetaEtapa.textContent = `Etapa ${etapaSegura}: ${obtenerNombreEtapa(etapaSegura)}`;
-      }
+
       if (btnAvanzar) {
         btnAvanzar.disabled = etapaSegura >= 5;
         btnAvanzar.textContent = etapaSegura >= 5 ? "Caso en etapa final (Cerrado)" : "Avanzar etapa →";
         btnAvanzar.classList.toggle("opacity-60", etapaSegura >= 5);
         btnAvanzar.classList.toggle("cursor-not-allowed", etapaSegura >= 5);
       }
-
       pasos.forEach((el, idx) => {
         const num = Number(el.dataset.paso) || idx + 1;
+        const numBadge = el.querySelector(".paso-num");
+        const pill = el.querySelector(".estado-pill");
+
         el.classList.toggle("completado", num < etapaSegura);
         el.classList.toggle("activo", num === etapaSegura);
         el.classList.toggle("pendiente", num > etapaSegura);
 
-        if (num === etapaSegura) {
-          el.style.fontWeight = "700";
-          el.style.opacity = "1";
-        } else if (num < etapaSegura) {
-          el.style.fontWeight = "600";
-          el.style.opacity = "0.95";
-        } else {
-          el.style.fontWeight = "400";
-          el.style.opacity = "0.65";
+        if (numBadge) {
+          numBadge.textContent = num < etapaSegura ? "✓" : String(num);
         }
+
+        if (pill) {
+          if (num < etapaSegura) {
+            pill.textContent = "Completado";
+            pill.className = "estado-pill text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#fff1e6] text-[#b85d24] shrink-0";
+          } else if (num === etapaSegura) {
+            pill.textContent = "En curso";
+            pill.className = "estado-pill text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#f3dfee] text-[#6d285b] shrink-0";
+          } else {
+            pill.textContent = "Pendiente";
+            pill.className = "estado-pill text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#f4eff3] text-[#6b5e73] shrink-0";
+          }
+        }
+
+        el.style.opacity = num > etapaSegura ? "0.7" : "1";
       });
     }
 
@@ -200,7 +451,7 @@
         aviso = document.createElement("div");
         aviso.id = "avisoGuardadoSeguimiento";
         aviso.style.cssText =
-          "margin-top:12px;padding:10px 14px;border-radius:8px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;font-size:14px;";
+          "margin-top:12px;padding:10px 14px;border-radius:10px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;font-size:13px;font-weight:500;";
         if (btnGuardar && btnGuardar.parentElement) {
           btnGuardar.parentElement.appendChild(aviso);
         } else {
@@ -212,12 +463,15 @@
 
     if (testimonioInput) {
       testimonioInput.value = estado.testimonio;
+      actualizarContador();
       testimonioInput.addEventListener("input", () => {
         estado.testimonio = testimonioInput.value;
+        actualizarContador();
       });
     }
 
     pintarLineaTiempo(estado.etapaActual);
+    pintarHistorial();
 
     pasos.forEach((el, idx) => {
       el.style.cursor = "pointer";
@@ -240,11 +494,30 @@
       });
     }
 
+    if (btnReiniciar) {
+      btnReiniciar.addEventListener("click", () => {
+        pintarLineaTiempo(1);
+        guardarEstado();
+        mostrarAviso("Línea de tiempo reiniciada a Etapa 1: Recibido.");
+      });
+    }
+
     if (btnGuardar) {
       btnGuardar.addEventListener("click", (e) => {
         if (btnGuardar.closest("form")) e.preventDefault();
         if (testimonioInput) estado.testimonio = testimonioInput.value;
+
+        const ahora = new Date();
+        const hora = ahora.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        estado.historial.unshift({
+          etapa: `Etapa ${estado.etapaActual}: ${obtenerNombreEtapa(estado.etapaActual)}`,
+          texto: estado.testimonio.trim(),
+          fecha: `Hoy, ${hora}`
+        });
+        estado.historial = estado.historial.slice(0, 6);
+
         guardarEstado();
+        pintarHistorial();
         mostrarAviso(`Seguimiento guardado en Etapa ${estado.etapaActual}: ${obtenerNombreEtapa(estado.etapaActual)}.`);
       });
     }
