@@ -1,8 +1,8 @@
 import json
+import os
 import urllib.error
 import urllib.parse
 import urllib.request
-import os
 from urllib.parse import quote
 from django.contrib import messages
 from django.http import JsonResponse
@@ -108,11 +108,13 @@ def login_view(request):
         return render(request, "principal/login.html", {"usuario_sesion": _usuario_en_sesion(request)})
 
     return render(request, "principal/login.html", {"usuario_sesion": _usuario_en_sesion(request)})
-    return render(request, "principal/login.html", {"usuario_sesion": _usuario_en_sesion(request)})
+
+
 def cerrar_sesion_view(request):
     request.session.flush()
     messages.info(request, "Has cerrado sesión correctamente.")
     return redirect("login")
+
 
 def recuperar_password_view(request):
     if request.method == "POST":
@@ -168,6 +170,8 @@ def recuperar_password_view(request):
         return redirect("login")
 
     return redirect("login")
+
+
 def registro_view(request):
     if request.method == "POST":
         nombre = request.POST.get("nombre", "").strip() or request.POST.get("nombre_completo", "").strip()
@@ -229,21 +233,21 @@ def evaluacion_view(request):
             puntaje = len(senales)
             if "frecuente" in frecuencia.lower() or "escalando" in frecuencia.lower():
                 puntaje += 2
-            if riesgo_inmediato in ("si", "sÃ­", "1", "true"):
+            if riesgo_inmediato in ("si", "sí", "1", "true"):
                 puntaje += 3
 
         request.session["puntaje_riesgo"] = puntaje
 
-        if puntaje == 0 and riesgo_inmediato not in ("si", "sÃ­", "1", "true"):
+        if puntaje == 0 and riesgo_inmediato not in ("si", "sí", "1", "true"):
             nivel_codigo = "BAJO"
-        elif puntaje <= 2 and riesgo_inmediato not in ("si", "sÃ­", "1", "true"):
+        elif puntaje <= 2 and riesgo_inmediato not in ("si", "sí", "1", "true"):
             nivel_codigo = "MEDIO"
         else:
             nivel_codigo = "ALTO"
 
         senales_finales = senales if senales else [
-            "Manipulacion emocional",
-            "Desvalorizacion o criticas constantes",
+            "Manipulación emocional",
+            "Desvalorización o críticas constantes",
             "Aislamiento de personas importantes",
         ]
 
@@ -260,7 +264,7 @@ def evaluacion_view(request):
             "guardar_reporte.php",
             {
                 "usuario_correo": "" if es_anonimo == "1" else correo_actual,
-                "nombre_usuario": "AnÃ³nimo" if es_anonimo == "1" else nombre_actual,
+                "nombre_usuario": "Anónimo" if es_anonimo == "1" else nombre_actual,
                 "es_anonimo": es_anonimo,
                 "ambito": ambito,
                 "tipos_violencia": ", ".join(senales_finales),
@@ -275,10 +279,10 @@ def evaluacion_view(request):
         if correo_actual and es_anonimo == "0":
             motivo = "alerta_urgente" if nivel_codigo == "ALTO" else "evaluacion_riesgo"
             detalle = (
-                f"Ãmbito: {ambito}. SeÃ±ales: {', '.join(senales_finales)}. "
+                f"Ámbito: {ambito}. Señales: {', '.join(senales_finales)}. "
                 f"Frecuencia: {frecuencia}. Puntaje: {puntaje}. "
                 f"Relato: {descripcion_libre or 'Sin relato adicional'}. "
-                f"Resultado orientativo, no diagnÃ³stico."
+                f"Resultado orientativo, no diagnóstico."
             )
             try:
                 res_correo = notificar_por_motivo(
@@ -289,9 +293,9 @@ def evaluacion_view(request):
                     detalle_extra=detalle,
                 )
                 if res_correo.get("ok"):
-                    messages.info(request, "Se envio un aviso a tu correo con el resultado de tu evaluacion.")
+                    messages.info(request, "Se envió un aviso a tu correo con el resultado de tu evaluación.")
             except Exception as exc:
-                print(f"[Centinela Digital] Error al enviar notificacion de evaluacion: {exc}")
+                print(f"[Centinela Digital] Error al enviar notificación de evaluación: {exc}")
 
         return redirect("orientacion")
 
@@ -323,15 +327,15 @@ def orientacion_view(request):
 
     ambito = request.session.get("eval_ambito", "Entorno cercano")
     senales = request.session.get("eval_senales") or [
-        "Manipulacionn emocional",
-        "Desvalorizacion o criticas constantes",
+        "Manipulación emocional",
+        "Desvalorización o críticas constantes",
         "Aislamiento de personas importantes",
     ]
     relato = request.session.get("eval_relato", "")
     reporte_id = request.session.get("ultimo_reporte_id")
 
     mensaje_plan = quote(
-        f"Hola Chappie, quiero crear mi plan de seguridad. Mi resultado es {nivel_riesgo} en el Ã¡mbito {ambito}."
+        f"Hola Chappie, quiero crear mi plan de seguridad. Mi resultado es {nivel_riesgo} en el ámbito {ambito}."
     )
     url_chappie_plan = f"/chappie/?mensaje={mensaje_plan}&modo=plan_seguridad"
 
@@ -375,10 +379,10 @@ def seguimiento_view(request):
                     motivo="seguimiento",
                     nombre_usuario=_obtener_nombre_actual(request),
                     nivel_riesgo="No aplica",
-                    detalle_extra=f"Preferencia: {tipo_notificacion}. Nota/seguimiento: {testimonio or 'ActualizaciÃ³n registrada.'}",
+                    detalle_extra=f"Preferencia: {tipo_notificacion}. Nota/seguimiento: {testimonio or 'Actualización registrada.'}",
                 )
             except Exception as exc:
-                print(f"[Centinela Digital] Error al enviar notificacion de seguimiento: {exc}")
+                print(f"[Centinela Digital] Error al enviar notificación de seguimiento: {exc}")
 
     return render(request, "principal/seguimiento.html", {
         "guardado_ok": guardado_ok,
@@ -387,8 +391,21 @@ def seguimiento_view(request):
 
 
 def estadisticas_view(request):
+    if not request.session.get("sesion_activa"):
+        messages.warning(request, "Inicia sesión para acceder al panel de estadísticas.")
+        return redirect("login")
+
+    rol_actual = (request.session.get("usuario_rol") or "usuario").strip().lower()
+    es_admin = rol_actual == "admin"
+
+    if not es_admin:
+        messages.warning(request, "El panel de estadísticas está reservado para cuentas con rol de administrador.")
+        return redirect("deteccion")
+
     return render(request, "principal/estadisticas.html", {
         "usuario_sesion": _usuario_en_sesion(request),
+        "es_admin": es_admin,
+        "usuario_rol": rol_actual,
     })
 
 
@@ -417,16 +434,16 @@ def perfil_view(request):
             pass_guardada = request.session.get("perfil_password_hash")
 
             if not pass_nueva or not pass_confirmar:
-                error_seguridad = "Completa la nueva contraseña y su confirmacion."
+                error_seguridad = "Completa la nueva contraseña y su confirmación."
             elif len(pass_nueva) < 6:
                 error_seguridad = "La nueva contraseña debe tener al menos 6 caracteres."
             elif pass_nueva != pass_confirmar:
-                error_seguridad = "La nueva contraseÃ±a y la confirmacion no coinciden."
+                error_seguridad = "La nueva contraseña y la confirmación no coinciden."
             elif pass_guardada and pass_actual != pass_guardada:
-                error_seguridad = "La contraseÃ±a actual no es correcta."
+                error_seguridad = "La contraseña actual no es correcta."
             else:
                 request.session["perfil_password_hash"] = pass_nueva
-                mensaje_seguridad = "Contraseña actualizada correctamente en esta sesion."
+                mensaje_seguridad = "Contraseña actualizada correctamente en esta sesión."
         else:
             perfil = {
                 "nombre": request.POST.get("nombre", "").strip(),
@@ -458,8 +475,8 @@ def perfil_view(request):
 
     campos_llenos = sum(1 for v in perfil.values() if str(v).strip())
     nombre_completo = f"{perfil.get('nombre', '')} {perfil.get('apellido', '')}".strip() or "Yoseline Esquivias Morales"
-    correo_resumen = perfil.get("correo", "").strip() or "Correo electrÃ³nico"
-    ultima_actualizacion = "Hace un momento" if (guardado_ok or mensaje_seguridad) else "Hace 2 dias"
+    correo_resumen = perfil.get("correo", "").strip() or "Correo electrónico"
+    ultima_actualizacion = "Hace un momento" if (guardado_ok or mensaje_seguridad) else "Hace 2 días"
     usuario_sesion = _usuario_en_sesion(request)
 
     return render(request, "principal/perfil.html", {
@@ -482,18 +499,19 @@ def _respuesta_respaldo_chappie(texto_usuario: str, nivel_riesgo: str, ambito: s
     limpio = texto_usuario.lower()
     if any(p in limpio for p in ("peligro", "urgente", "auxilio", "golpe", "amenaza")):
         return (
-            "Si estas en peligro inmediato, prioriza ponerte a salvo y llama al 911 o a la Linea de la Vida (800 911 2000). "
+            "Si estás en peligro inmediato, prioriza ponerte a salvo y llama al 911 o a la Línea de la Vida (800 911 2000). "
             "Si es seguro hacerlo, avisa a tu contacto de confianza o usa tu Ficha QR / Auxilio."
         )
     if any(p in limpio for p in ("rabia", "enojo", "impulso", "pelear", "gritar", "violencia")):
         return (
-            "Reconocer el impulso ya es un primer paso para desescalar. Haz una pausa fi­sica, respira lento, alejate del detonante "
-            "y busca una alternativa constructiva sin daÃ±ar a nadie ni a ti. Si quieres, dime que situacion detona el impulso y lo ordenamos."
+            "Reconocer el impulso ya es un primer paso para desescalar. Haz una pausa física, respira lento, aléjate del detonante "
+            "y busca una alternativa constructiva sin dañar a nadie ni a ti. Si quieres, dime qué situación detona el impulso y lo ordenamos."
         )
     return (
-        f"Te escucho. Tomando en cuenta tu contexto actual (ambito: {ambito}, nivel orientativo: {nivel_riesgo}), "
-        "podemos trabajar en tu plan de seguridad, en alternativas constructivas o en que apoyo necesitas hoy. ¿Que es lo que mas te preocupa ahora?"
+        f"Te escucho. Tomando en cuenta tu contexto actual (ámbito: {ambito}, nivel orientativo: {nivel_riesgo}), "
+        "podemos trabajar en tu plan de seguridad, en alternativas constructivas o en qué apoyo necesitas hoy. ¿Qué es lo que más te preocupa ahora?"
     )
+
 
 def chappie_view(request):
     mensaje_inicial = request.GET.get("mensaje", "").strip()
@@ -522,8 +540,17 @@ def chappie_api_view(request):
     if request.method != "POST":
         return JsonResponse({"ok": False, "mensaje": "Método no permitido."}, status=405)
 
+    nivel_riesgo = str(request.session.get("eval_nivel_codigo", "MEDIO"))
+    ambito = str(request.session.get("eval_ambito", "Entorno cercano"))
+    mensaje_usuario = ""
+    historial = []
+    modo = "acompanamiento"
+
     try:
         body = json.loads(request.body.decode("utf-8")) if request.body else {}
+        mensaje_usuario = str(body.get("mensaje", "")).strip()
+        historial = body.get("historial", [])
+        modo = str(body.get("modo", "acompanamiento")).strip()
     except Exception as e:
         print("ERROR CHAPPIE API:", repr(e))
         return JsonResponse({
@@ -532,14 +559,9 @@ def chappie_api_view(request):
             "respaldo": True,
             "detalle_error": str(e),
         })
-    mensaje_usuario = str(body.get("mensaje", "")).strip()
-    historial = body.get("historial", [])
+
     if not mensaje_usuario:
         return JsonResponse({"ok": False, "mensaje": "Escribe un mensaje."}, status=400)
-
-    nivel_riesgo = str(request.session.get("eval_nivel_codigo", "MEDIO"))
-    ambito = str(request.session.get("eval_ambito", "Entorno cercano"))
-    modo = str(body.get("modo", "acompanamiento")).strip()
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
 

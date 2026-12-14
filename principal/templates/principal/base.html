@@ -13,7 +13,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- Estilos personalizados -->
-    <link rel="stylesheet" href="{% static 'css/estilos.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}?v=3">
 
     {% block extra_head %}{% endblock %}
 </head>
@@ -68,7 +68,7 @@
             <a href="{% url 'evaluacion' %}"
                class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'evaluacion' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
                 Evaluación
-                </a>
+            </a>
             <a href="{% url 'orientacion' %}"
                class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'orientacion' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
                 Orientación
@@ -76,6 +76,7 @@
             <a href="{% url 'canalizacion' %}"
                class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'canalizacion' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
                 Canalización
+            </a>
             <a href="{% url 'seguimiento' %}"
                class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition hover:no-underline {% if url_name == 'seguimiento' %}bg-[#6d285b] text-white{% else %}bg-[#f7eef5] text-[#6d285b] hover:bg-[#e5cce0]{% endif %}">
                 Seguimiento

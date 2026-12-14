@@ -34,6 +34,18 @@
         text-decoration: underline;
     }
 }
+
+/* Respaldo por si el CDN de Tailwind no responde o tarda */
+img[src*="logo_escudo.png"] {
+    max-width: 48px;
+    max-height: 48px;
+}
+
+img[src*="mano_corazon.png"] {
+    max-width: 96px;
+    max-height: 96px;
+}
+
 /* El corazón morado del centro aparece y desaparece suavemente */
 @keyframes pulsoCorazon {
     0%, 100% {
@@ -77,6 +89,7 @@
         transform: none;
     }
 }
+
 .corazon-latido-unico {
     transform-origin: center;
     animation: pulsoCorazonMorado 1.8s ease-in-out infinite;
