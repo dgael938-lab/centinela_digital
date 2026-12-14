@@ -39,10 +39,10 @@
                     </svg>
                 </div>
                 <h3 id="resumen-nombre" class="font-bold text-[#241c29] text-sm">
-                    {{ nombre_completo }}
+                    {{ nombre_completo|default:"Usuario Centinela" }}
                 </h3>
                 <p id="resumen-correo" class="text-xs text-[#7c7282] mt-0.5 mb-6">
-                    {{ correo_resumen }}
+                    {{ correo_resumen|default:"" }}
                 </p>
 
                 <nav class="text-left space-y-1.5 text-xs font-medium">
@@ -67,7 +67,7 @@
                             class="tab-perfil w-full flex items-center gap-3 text-[#4a4052] hover:bg-[#f6f2fa] px-4 py-2.5 rounded-full transition cursor-pointer">
                         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="3"></circle>
-                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                         </svg>
                         <span>Notificaciones y preferencias</span>
                     </button>
@@ -88,7 +88,7 @@
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-[#ece6f2]">
                             <p class="text-[11px] font-semibold uppercase tracking-wider text-[#7c7282]">Datos completados</p>
-                            <p class="text-sm font-bold text-[#241c29] mt-1">{{ campos_llenos|default:0 }} de 6 campos</p>
+                            <p class="text-sm font-bold text-[#241c29] mt-1">{{ campos_llenos|default:0 }} de 5 campos</p>
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-[#ece6f2]">
                             <p class="text-[11px] font-semibold uppercase tracking-wider text-[#7c7282]">2FA / Seguridad</p>
@@ -102,19 +102,11 @@
                         <h4 class="font-bold text-[#241c29] text-sm mb-4">Información personal</h4>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label for="id_nombre" class="block text-xs font-semibold text-[#241c29] mb-1.5">Nombre</label>
-                                <input id="id_nombre" name="nombre" type="text" disabled
-                                       value="{{ perfil.nombre|default:'' }}"
-                                       placeholder="Nombre"
-                                       class="campo-perfil w-full px-3.5 py-2.5 rounded-xl border border-[#e2dce8] bg-white text-xs sm:text-sm text-[#241c29] placeholder-[#9c92a3] disabled:opacity-85">
-                            </div>
-
-                            <div>
-                                <label for="id_apellido" class="block text-xs font-semibold text-[#241c29] mb-1.5">Apellido</label>
-                                <input id="id_apellido" name="apellido" type="text" disabled
-                                       value="{{ perfil.apellido|default:'' }}"
-                                       placeholder="Apellido"
+                            <div class="md:col-span-2">
+                                <label for="id_nombre_completo" class="block text-xs font-semibold text-[#241c29] mb-1.5">Nombre completo</label>
+                                <input id="id_nombre_completo" name="nombre_completo" type="text" disabled
+                                       value="{{ nombre_completo|default:'' }}"
+                                       placeholder="Nombre completo"
                                        class="campo-perfil w-full px-3.5 py-2.5 rounded-xl border border-[#e2dce8] bg-white text-xs sm:text-sm text-[#241c29] placeholder-[#9c92a3] disabled:opacity-85">
                             </div>
 

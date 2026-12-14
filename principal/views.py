@@ -414,7 +414,15 @@ def perfil_view(request):
     error_seguridad = None
     mensaje_seguridad = None
 
-    perfil = request.session.get("perfil_usuario", {})
+    usuario_sesion = _usuario_en_sesion(request)
+    perfil = dict(request.session.get("perfil_usuario") or {})
+
+    if usuario_sesion:
+        if not perfil.get("correo") and usuario_sesion.get("correo"):
+            perfil["correo"] = usuario_sesion["correo"]
+        if not perfil.get("nombre_completo") and not perfil.get("nombre") and usuario_sesion.get("nombre"):
+            perfil["nombre_completo"] = usuario_sesion["nombre"]
+
     dos_fa_activo = bool(request.session.get("perfil_2fa_activo", False))
     preferencias_perfil = request.session.get("perfil_preferencias", {
         "notif_correo": True,
@@ -432,8 +440,11 @@ def perfil_view(request):
             pass_nueva = request.POST.get("password_nueva", "")
             pass_confirmar = request.POST.get("password_confirmar", "")
             pass_guardada = request.session.get("perfil_password_hash")
+            correo_objetivo = (request.POST.get("correo") or perfil.get("correo") or _obtener_correo_actual(request)).strip().lower()
 
-            if not pass_nueva or not pass_confirmar:
+            if not correo_objetivo:
+                error_seguridad = "No se encontró un correo de cuenta asociado para actualizar la contraseña."
+            elif not pass_nueva or not pass_confirmar:
                 error_seguridad = "Completa la nueva contraseña y su confirmación."
             elif len(pass_nueva) < 6:
                 error_seguridad = "La nueva contraseña debe tener al menos 6 caracteres."
@@ -442,12 +453,27 @@ def perfil_view(request):
             elif pass_guardada and pass_actual != pass_guardada:
                 error_seguridad = "La contraseña actual no es correcta."
             else:
-                request.session["perfil_password_hash"] = pass_nueva
-                mensaje_seguridad = "Contraseña actualizada correctamente en esta sesión."
+                res_php = _llamar_php(
+                    "restablecer_password.php",
+                    {
+                        "correo": correo_objetivo,
+                        "nueva_password": pass_nueva,
+                    },
+                )
+                if res_php.get("ok"):
+                    request.session["perfil_password_hash"] = pass_nueva
+                    mensaje_seguridad = res_php.get("mensaje", "Contraseña actualizada correctamente.")
+                else:
+                    error_seguridad = res_php.get("mensaje", "No se pudo guardar la nueva contraseña en la base de datos.")
         else:
+            nombre_completo_input = request.POST.get("nombre_completo", "").strip()
+            if not nombre_completo_input:
+                nombre_completo_input = f"{request.POST.get('nombre', '').strip()} {request.POST.get('apellido', '').strip()}".strip()
+
             perfil = {
-                "nombre": request.POST.get("nombre", "").strip(),
-                "apellido": request.POST.get("apellido", "").strip(),
+                "nombre_completo": nombre_completo_input,
+                "nombre": nombre_completo_input,
+                "apellido": "",
                 "correo": request.POST.get("correo", "").strip(),
                 "telefono": request.POST.get("telefono", "").strip(),
                 "pais": request.POST.get("pais", "").strip(),
@@ -467,16 +493,31 @@ def perfil_view(request):
             request.session["perfil_preferencias"] = preferencias_perfil
 
             if perfil["correo"]:
-                request.session["usuario_correo"] = perfil["correo"]
-            nombre_armado = f"{perfil['nombre']} {perfil['apellido']}".strip()
-            if nombre_armado:
-                request.session["usuario_nombre"] = nombre_armado
+                request.session["usuario_correo"] = perfil["correo"].lower()
+            if nombre_completo_input:
+                request.session["usuario_nombre"] = nombre_completo_input
             guardado_ok = True
 
-    campos_llenos = sum(1 for v in perfil.values() if str(v).strip())
-    nombre_completo = f"{perfil.get('nombre', '')} {perfil.get('apellido', '')}".strip() or "Yoseline Esquivias Morales"
-    correo_resumen = perfil.get("correo", "").strip() or "Correo electrónico"
-    ultima_actualizacion = "Hace un momento" if (guardado_ok or mensaje_seguridad) else "Hace 2 días"
+    nombre_completo = (
+        perfil.get("nombre_completo")
+        or f"{perfil.get('nombre', '')} {perfil.get('apellido', '')}".strip()
+        or (usuario_sesion.get("nombre") if usuario_sesion else "")
+        or "Usuario Centinela"
+    ).strip()
+
+    campos_llenos = sum(
+        1 for v in (
+            nombre_completo if nombre_completo != "Usuario Centinela" else "",
+            perfil.get("correo", ""),
+            perfil.get("telefono", ""),
+            perfil.get("pais", ""),
+            perfil.get("ciudad", ""),
+        )
+        if str(v).strip()
+    )
+
+    correo_resumen = (perfil.get("correo") or (usuario_sesion.get("correo") if usuario_sesion else "") or "").strip()
+    ultima_actualizacion = "Hace un momento" if (guardado_ok or mensaje_seguridad) else "Sin cambios recientes"
     usuario_sesion = _usuario_en_sesion(request)
 
     return render(request, "principal/perfil.html", {
@@ -669,7 +710,7 @@ def guardar_ficha_qr_view(request):
 
 
 def auxilio_qr_view(request):
-    token = request.GET.get("ficha", "").strip()
+    token = request.GET.get("ficha", "").strip() or str(request.session.get("ultima_ficha_token") or "").strip()
     pin = request.POST.get("pin", "").strip() if request.method == "POST" else ""
     escaneo = "1" if request.method == "GET" and token else "0"
 
@@ -687,7 +728,7 @@ def auxilio_qr_view(request):
         else:
             error_msg = res.get("mensaje", "No se pudo consultar la ficha.")
     else:
-        error_msg = "Escanea o abre un enlace de ficha válido (?ficha=AUX-...)."
+        error_msg = "Aún no hay una ficha activa en esta sesión ni se indicó un código (?ficha=AUX-...)."
 
     return render(
         request,
